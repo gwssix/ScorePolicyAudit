@@ -1,0 +1,1112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "type": "object"
+          },
+          "intersection": {
+            "type": "object"
+          },
+          "left": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "boundary": {
+                "type": "object"
+              }
+            }
+          },
+          "method": {
+            "not": {
+              "const": "none"
+            }
+          },
+          "probability": {
+            "type": "object"
+          },
+          "reason": {
+            "enum": [
+              "complete",
+              "expected_tie"
+            ]
+          },
+          "right": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "boundary": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "probability_limit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "type": "object"
+          },
+          "intersection": {
+            "type": "object"
+          },
+          "left": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "boundary": {
+                "type": "object"
+              }
+            }
+          },
+          "method": {
+            "not": {
+              "const": "none"
+            }
+          },
+          "probability": {
+            "const": null
+          },
+          "reason": {
+            "enum": [
+              "state_limit",
+              "frontier_limit",
+              "work_limit",
+              "numerical_limit"
+            ]
+          },
+          "right": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "boundary": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "insufficient_candidates"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "const": null
+          },
+          "intersection": {
+            "const": null
+          },
+          "left": {
+            "properties": {
+              "boundary": {
+                "const": null
+              }
+            }
+          },
+          "method": {
+            "const": "none"
+          },
+          "probability": {
+            "const": null
+          },
+          "reason": {
+            "const": "insufficient_candidates"
+          },
+          "right": {
+            "properties": {
+              "boundary": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "labels_absent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "const": null
+          },
+          "intersection": {
+            "const": null
+          },
+          "left": {
+            "properties": {
+              "boundary": {
+                "const": null
+              }
+            }
+          },
+          "method": {
+            "const": "none"
+          },
+          "probability": {
+            "const": null
+          },
+          "reason": {
+            "const": "labels_absent"
+          },
+          "right": {
+            "properties": {
+              "boundary": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "complete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "properties": {
+              "mean": {
+                "not": {
+                  "const": "0"
+                }
+              }
+            }
+          },
+          "probability": {
+            "properties": {
+              "reversal": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "expected_tie"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounds": {
+            "properties": {
+              "mean": {
+                "const": "0"
+              }
+            }
+          },
+          "probability": {
+            "properties": {
+              "reversal": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "left": {
+            "properties": {
+              "available": {
+                "const": true
+              }
+            }
+          },
+          "right": {
+            "properties": {
+              "available": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "insufficient_candidates"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "left": {
+                "properties": {
+                  "available": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "right": {
+                "properties": {
+                  "available": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "coupling": {
+            "enum": [
+              "independent"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assumptions": {
+            "const": "fixed_rows_uniform_independent_ranks_per_metric"
+          },
+          "method": {
+            "enum": [
+              "independent",
+              "fixed",
+              "one_sided",
+              "single",
+              "none"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "coupling": {
+            "enum": [
+              "shared_rank"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assumptions": {
+            "const": "fixed_rows_uniform_shared_rank_per_metric"
+          },
+          "method": {
+            "not": {
+              "const": "independent"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "requested_method": {
+            "enum": [
+              "exact"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "explicit",
+              "not_applicable",
+              "blocked"
+            ]
+          },
+          "used_method": {
+            "enum": [
+              "exact",
+              null
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "requested_method": {
+            "enum": [
+              "float64"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "explicit",
+              "not_applicable",
+              "blocked"
+            ]
+          },
+          "used_method": {
+            "enum": [
+              "float64",
+              null
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "requested_method": {
+            "enum": [
+              "auto"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "within_budget",
+              "cost_switch",
+              "exact_recovery",
+              "not_applicable",
+              "blocked"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "cost_switch"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "used_method": {
+            "const": "float64"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "within_budget",
+              "exact_recovery"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "used_method": {
+            "const": "exact"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ok"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "estimated_frontier": {
+            "type": "integer"
+          },
+          "estimated_states": {
+            "type": "integer"
+          },
+          "estimated_work": {
+            "type": "integer"
+          },
+          "limit_stage": {
+            "const": null
+          },
+          "selection_reason": {
+            "enum": [
+              "explicit",
+              "within_budget",
+              "cost_switch",
+              "exact_recovery"
+            ]
+          },
+          "truncation_bound": {
+            "type": "string"
+          },
+          "used_method": {
+            "enum": [
+              "exact",
+              "float64"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "labels_absent",
+              "insufficient_candidates"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "estimated_frontier": {
+            "const": null
+          },
+          "estimated_states": {
+            "const": null
+          },
+          "estimated_work": {
+            "const": null
+          },
+          "limit_stage": {
+            "const": null
+          },
+          "selection_reason": {
+            "const": "not_applicable"
+          },
+          "truncation_bound": {
+            "const": null
+          },
+          "used_method": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "probability_limit"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "estimated_frontier": {
+            "type": "integer"
+          },
+          "estimated_states": {
+            "type": "integer"
+          },
+          "estimated_work": {
+            "type": "integer"
+          },
+          "limit_stage": {
+            "enum": [
+              "preflight",
+              "runtime"
+            ]
+          },
+          "truncation_bound": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "limit_stage": {
+            "enum": [
+              "preflight"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection_reason": {
+            "const": "blocked"
+          },
+          "used_method": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "limit_stage": {
+            "enum": [
+              "runtime"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection_reason": {
+            "enum": [
+              "explicit",
+              "cost_switch",
+              "within_budget",
+              "exact_recovery"
+            ]
+          },
+          "used_method": {
+            "enum": [
+              "exact",
+              "float64"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "used_method": {
+            "enum": [
+              "exact"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "truncation_bound": {
+            "enum": [
+              "0",
+              null
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "abs_error_target": {
+      "const": "1e-12"
+    },
+    "assumptions": {
+      "enum": [
+        "fixed_rows_uniform_shared_rank_per_metric",
+        "fixed_rows_uniform_independent_ranks_per_metric"
+      ]
+    },
+    "bounds": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "both_signs": {
+              "type": "boolean"
+            },
+            "max": {
+              "type": "integer"
+            },
+            "mean": {
+              "pattern": "^(?:0|-?[1-9][0-9]*(?:\\.[0-9]+)?(?:E[+-]?[0-9]+)?|-?0\\.[0-9]*[1-9][0-9]*(?:E[+-]?[0-9]+)?)$",
+              "type": "string"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "outer_max": {
+              "type": "integer"
+            },
+            "outer_max_attained": {
+              "type": "boolean"
+            },
+            "outer_min": {
+              "type": "integer"
+            },
+            "outer_min_attained": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "outer_min",
+            "outer_max",
+            "min",
+            "max",
+            "mean",
+            "outer_min_attained",
+            "outer_max_attained",
+            "both_signs"
+          ],
+          "type": "object"
+        },
+        {
+          "const": null
+        }
+      ]
+    },
+    "contrast_id": {
+      "pattern": "^contrast-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "coupling": {
+      "enum": [
+        "shared_rank",
+        "independent"
+      ]
+    },
+    "cutoff": {
+      "pattern": "^(?:0|-?[1-9][0-9]*(?:\\.[0-9]+)?(?:E[+-]?[0-9]+)?|-?0\\.[0-9]*[1-9][0-9]*(?:E[+-]?[0-9]+)?)$",
+      "type": "string"
+    },
+    "direction": {
+      "const": "right_minus_left"
+    },
+    "estimated_frontier": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "estimated_states": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "estimated_work": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "intersection": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "m": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "m",
+            "t"
+          ],
+          "type": "object"
+        },
+        {
+          "const": null
+        }
+      ]
+    },
+    "k": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "left": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "E": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "d": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "m": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "t": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "E",
+                "m",
+                "d",
+                "t"
+              ],
+              "type": "object"
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "candidates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rule": {
+          "enum": [
+            "Closest",
+            "Highest",
+            "Highest-below",
+            "Random",
+            "None"
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "const": null
+            }
+          ]
+        }
+      },
+      "required": [
+        "rule",
+        "run_id",
+        "candidates",
+        "available",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "limit_stage": {
+      "enum": [
+        null,
+        "preflight",
+        "runtime"
+      ]
+    },
+    "method": {
+      "enum": [
+        "fixed",
+        "one_sided",
+        "single",
+        "disjoint",
+        "shared",
+        "none",
+        "independent"
+      ]
+    },
+    "metric": {
+      "enum": [
+        "remaining_fp",
+        "remaining_fn"
+      ]
+    },
+    "n": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "package_version": {
+      "const": "1.2.0"
+    },
+    "precision": {
+      "enum": [
+        "decimal",
+        "binary64"
+      ]
+    },
+    "probability": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "eq": {
+              "pattern": "^(?:0|1|0\\.[0-9]*[1-9][0-9]*|[1-9](?:\\.[0-9]+)?E-[1-9][0-9]*)$",
+              "type": "string"
+            },
+            "gt": {
+              "pattern": "^(?:0|1|0\\.[0-9]*[1-9][0-9]*|[1-9](?:\\.[0-9]+)?E-[1-9][0-9]*)$",
+              "type": "string"
+            },
+            "lt": {
+              "pattern": "^(?:0|1|0\\.[0-9]*[1-9][0-9]*|[1-9](?:\\.[0-9]+)?E-[1-9][0-9]*)$",
+              "type": "string"
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "pattern": "^(?:0|1|0\\.[0-9]*[1-9][0-9]*|[1-9](?:\\.[0-9]+)?E-[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "lt",
+            "eq",
+            "gt",
+            "reversal"
+          ],
+          "type": "object"
+        },
+        {
+          "const": null
+        }
+      ]
+    },
+    "rate": {
+      "pattern": "^(0(\\.[0-9]+)?|1(\\.0+)?)$",
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "complete",
+        "expected_tie",
+        "insufficient_candidates",
+        "labels_absent",
+        "state_limit",
+        "frontier_limit",
+        "work_limit",
+        "numerical_limit"
+      ]
+    },
+    "requested_method": {
+      "enum": [
+        "auto",
+        "exact",
+        "float64"
+      ]
+    },
+    "right": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "E": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "d": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "m": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "t": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "E",
+                "m",
+                "d",
+                "t"
+              ],
+              "type": "object"
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "candidates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rule": {
+          "enum": [
+            "Closest",
+            "Highest",
+            "Highest-below",
+            "Random",
+            "None"
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "const": null
+            }
+          ]
+        }
+      },
+      "required": [
+        "rule",
+        "run_id",
+        "candidates",
+        "available",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "contrast-2"
+    },
+    "selection_reason": {
+      "enum": [
+        "explicit",
+        "within_budget",
+        "cost_switch",
+        "exact_recovery",
+        "not_applicable",
+        "blocked"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "insufficient_candidates",
+        "labels_absent",
+        "probability_limit"
+      ]
+    },
+    "truncation_bound": {
+      "anyOf": [
+        {
+          "pattern": "^(?:0|1|0\\.[0-9]*[1-9][0-9]*|[1-9](?:\\.[0-9]+)?E-[1-9][0-9]*)$",
+          "type": "string"
+        },
+        {
+          "const": null
+        }
+      ]
+    },
+    "unit": {
+      "const": "count"
+    },
+    "used_method": {
+      "enum": [
+        null,
+        "exact",
+        "float64"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "contrast_id",
+    "package_version",
+    "metric",
+    "direction",
+    "coupling",
+    "unit",
+    "n",
+    "k",
+    "rate",
+    "cutoff",
+    "precision",
+    "left",
+    "right",
+    "intersection",
+    "status",
+    "method",
+    "bounds",
+    "probability",
+    "reason",
+    "assumptions",
+    "requested_method",
+    "used_method",
+    "selection_reason",
+    "limit_stage",
+    "abs_error_target",
+    "truncation_bound",
+    "estimated_work",
+    "estimated_frontier",
+    "estimated_states"
+  ],
+  "type": "object"
+}

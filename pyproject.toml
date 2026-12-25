@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=80.9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scorepolicyaudit"
+dynamic = ["version"]
+description = "Check, replay and audit threshold and withholding policies on saved binary scores"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+authors = [{name = "Dayoung Ryu"}]
+license = "MIT"
+license-files = ["LICENSE.txt"]
+keywords = ["reproducibility", "classification", "selective prediction", "thresholds"]
+
+[tool.setuptools.dynamic]
+version = {attr = "scorepolicyaudit.core.VERSION"}
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["scorepolicyaudit"]
+namespaces = false
+
+[tool.setuptools.package-data]
+scorepolicyaudit = [
+    "schemas/audit-1.schema.json",
+    "schemas/eligibility-1.schema.json",
+    "schemas/contrast-2.schema.json",
+    "schemas/contrast-3.schema.json",
+    "schemas/contrast.schema.json",
+    "schemas/manifest.json",
+    "schemas/record-1.schema.json",
+    "schemas/record-2.schema.json",
+    "schemas/record-3.schema.json",
+    "schemas/tables.json",
+    "samples/alpha/labels.csv",
+    "samples/alpha/scores.csv",
+    "samples/alpha/manifest.json",
+    "samples/beta/labels.csv",
+    "samples/beta/scores.csv",
+    "samples/beta/manifest.json",
+]

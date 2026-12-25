@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScorePolicyAudit eligibility-1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "eligibility-1"
+    },
+    "package_name": {
+      "const": "scorepolicyaudit"
+    },
+    "package_version": {
+      "const": "1.0.0"
+    },
+    "eligible": {
+      "type": "boolean"
+    },
+    "evaluated": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "n": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "allowed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "candidates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "labeled": {
+              "type": "boolean"
+            },
+            "saved": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "n",
+            "k",
+            "candidates",
+            "labeled",
+            "saved"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "candidates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "labeled": {
+              "type": "boolean"
+            },
+            "saved": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "n",
+            "k",
+            "candidates",
+            "labeled",
+            "saved"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid_experiment",
+              "invalid_run",
+              "unreadable_run",
+              "insufficient_candidates",
+              "id_mismatch",
+              "group_mismatch",
+              "label_mismatch",
+              "label_availability_mismatch",
+              "undeclared_or_protected",
+              "quota_mismatch",
+              "selection_mismatch",
+              "transfer_mismatch",
+              "policy_mismatch"
+            ]
+          },
+          "side": {
+            "enum": [
+              null,
+              "left",
+              "right"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "side",
+          "fields"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "package_name",
+    "package_version",
+    "eligible",
+    "evaluated",
+    "n",
+    "allowed",
+    "changed_fields",
+    "inputs",
+    "issues"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "eligible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "issues": {
+            "maxItems": 0
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evaluated": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "required": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "issues": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

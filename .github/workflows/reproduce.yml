@@ -1,0 +1,66 @@
+name: Reproduce ScorePolicyAudit 1.0.0
+run-name: Study · ${{ github.event_name }} · ${{ inputs.source || (github.event_name == 'release' && 'release' || 'checkout') }}
+
+"on":
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Verify a checkout or the published GitHub Release
+        type: choice
+        options: [checkout, release]
+        required: true
+        default: checkout
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    if: >-
+      github.repository == 'gwssix/ScorePolicyAudit' &&
+      github.event.repository.private == false &&
+      (github.event_name != 'release' || github.event.release.tag_name == 'v1.0.0')
+    name: ${{ matrix.os }} / CPython 3.11.9
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONNOUSERSITE: "1"
+      SPA_SOURCE: ${{ inputs.source || (github.event_name == 'release' && 'release' || 'checkout') }}
+    steps:
+      - name: Retrieve the verifier without saving credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the reference Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the pinned analysis and rendering environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m venv "$RUNNER_TEMP/score-audit"
+          py="$RUNNER_TEMP/score-audit/bin/python"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
+            --only-binary=:all: --require-hashes -r reproduction/requirements.txt
+          "$py" -I -m pip --isolated check
+      - name: Verify both distributions, replay the panels, run six analyses and check eight figures
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SPA_SOURCE" in
+            checkout|release) ;;
+            *) exit 2 ;;
+          esac
+          "$RUNNER_TEMP/score-audit/bin/python" -I -B -X utf8 reproduction/verify_release.py --source "$SPA_SOURCE"
+

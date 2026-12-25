@@ -1,0 +1,3 @@
+# Preserve the verified bytes of the reference sources on every checkout.
+* -text
+*.py diff=python

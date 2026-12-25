@@ -1,0 +1,6 @@
+{
+  "clock": "perf_counter_ns",
+  "pandas": "3.0.3",
+  "python": "3.11.9",
+  "timer": "initialization through verdict, excluding injection, generation, scoring and cleanup"
+}

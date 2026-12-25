@@ -1,0 +1,12 @@
+operation,SPA,skfb,reject,MLflow,Fairlearn,pandas
+Read saved scores,Yes,,Probs,,,Yes
+Trace FN and FP changes by ID,Yes,No,No,,No,Delta
+Check bytes on replay,Yes,,,Log,,No
+Set the review count,Yes,Rate,Floor,,,Yes
+Weight split ties in expectation,Yes,No,Draw,,,Yes
+Bound residual counts,Yes,No,No,,,No
+Compute paired sign probabilities,Yes,No,No,,,No
+Learn a rejection threshold,No,Yes,No,,,No
+Reject in multiclass tasks,No,Yes,Yes,,,No
+Fit group fairness constraints,No,,,,Yes,No
+Track general run artifacts,No,,,Yes,,No

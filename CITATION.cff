@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "For this local development build, cite the version and record the source fingerprint. No release DOI has been assigned to this build."
+title: "ScorePolicyAudit"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: "Ryu"
+    given-names: "Dayoung"
+license: MIT
+abstract: "Check comparability, replay saved binary decisions and quantify error turnover and changes in expected residual errors under fixed withholding budgets."
+keywords:
+  - reproducibility
+  - binary classification
+  - selective prediction

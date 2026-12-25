@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "scores.csv": {
+    "required": [
+      "observation_id",
+      "score"
+    ],
+    "optional": [
+      "group_id"
+    ],
+    "unique": "observation_id"
+  },
+  "labels.csv": {
+    "required": [
+      "observation_id",
+      "y_true"
+    ],
+    "unique": "observation_id",
+    "y_true": [
+      "0",
+      "1"
+    ]
+  }
+}

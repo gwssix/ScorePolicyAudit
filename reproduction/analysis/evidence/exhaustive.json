@@ -1,0 +1,33 @@
+{
+  "by_rule": {
+    "Closest": {
+      "feasible": 50000,
+      "mismatches": 0,
+      "unavailable": 0
+    },
+    "Highest": {
+      "feasible": 50000,
+      "mismatches": 0,
+      "unavailable": 0
+    },
+    "Highest-below": {
+      "feasible": 26000,
+      "mismatches": 0,
+      "unavailable": 24000
+    },
+    "Random": {
+      "feasible": 50000,
+      "mismatches": 0,
+      "unavailable": 0
+    }
+  },
+  "failures_by_field": {},
+  "feasible": 176000,
+  "first_failures": [],
+  "max_abs_error": 2.2737367544323206e-13,
+  "mismatches": 0,
+  "status": "PASS",
+  "tolerance": 1e-12,
+  "total": 200000,
+  "unavailable": 24000
+}

@@ -1,0 +1,42 @@
+name: Bug report
+description: Reproduce a failure with invented observations.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Omit identifiers, real scores, outcomes, paths, unpublished files, keys and credentials.
+  - type: input
+    id: environment
+    attributes:
+      label: ScorePolicyAudit version, Python version and operating system
+      placeholder: "1.0.0, CPython 3.13, Windows"
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Minimal steps with synthetic inputs
+      description: Name the public function and relevant options. Use invented rows only.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and how you derived it
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual result or failing stage
+      description: Summarize the behaviour without pasting a run or an unedited traceback.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy review
+      options:
+        - label: I used synthetic examples and removed all private information.
+          required: true

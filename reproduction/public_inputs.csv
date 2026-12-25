@@ -1,0 +1,4 @@
+file,bytes,sha256,url
+Zenodo_Deposit.zip,26350685,e88dae0567cf204b5a164152a8a19c419ed7fb1bf89297dc5c5ad7bd1a9357f2,https://zenodo.org/records/21411487/files/Zenodo_Deposit.zip?download=1
+aSAH.RData,1651,245b3fa7d237660842051507e4e0ae9d12da29aeb80ae68e6cbcd45d9442d6d7,https://raw.githubusercontent.com/xrobin/pROC/29ffd11e480e58e650e2a4ee75ebb2723dcf7123/data/aSAH.RData
+two_class_example.rda,8531,231529649b2cfb71aec17ee7b1d16679ae685ad97bb805394a08cce0cbd89086,https://raw.githubusercontent.com/tidymodels/yardstick/v1.5.0/data/two_class_example.rda

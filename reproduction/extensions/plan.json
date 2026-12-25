@@ -1,0 +1,138 @@
+{
+  "software": "1.0.0",
+  "article": "v21-r1",
+  "predecessor": "ScoreRuleDiff 1.2.0",
+  "source_sha256": {
+    "aSAH.RData": "245b3fa7d237660842051507e4e0ae9d12da29aeb80ae68e6cbcd45d9442d6d7",
+    "two_class_example.rda": "231529649b2cfb71aec17ee7b1d16679ae685ad97bb805394a08cce0cbd89086",
+    "Zenodo_Deposit.zip": "e88dae0567cf204b5a164152a8a19c419ed7fb1bf89297dc5c5ad7bd1a9357f2"
+  },
+  "strict_sha256": "53222a6baecd99d9e4f9fb0500100d88a9e27ad98ddb1068e06fe3d7100e5113",
+  "wheel_sha256": "14b4f38e86fc73b9ccf2e8d4f32dcfb64183880b387330b90e62002fb5265116",
+  "baseline": "bc4c1d27cc438072b4c11a06973794510db19577430f6db76a479f09081c4d55",
+  "streams": [
+    "SVM",
+    "GNN",
+    "RF",
+    "LR",
+    "PHENO",
+    "SP",
+    "GSP"
+  ],
+  "columns": [
+    "svm",
+    "gnn",
+    "rf",
+    "lr",
+    "pheno",
+    "fusion_svm+pheno",
+    "fusion_gnn+svm+pheno"
+  ],
+  "references": [
+    "TWO",
+    "WFNS"
+  ],
+  "cutoffs": [
+    "0.10",
+    "0.15",
+    "0.20",
+    "0.25",
+    "0.30",
+    "0.35",
+    "0.40",
+    "0.45",
+    "0.50",
+    "0.55",
+    "0.60",
+    "0.65",
+    "0.70",
+    "0.75",
+    "0.80",
+    "0.85",
+    "0.90"
+  ],
+  "digits": [
+    "raw",
+    4,
+    3,
+    2,
+    1
+  ],
+  "percent": [
+    1,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "rules": [
+    "Closest",
+    "Highest",
+    "Highest-below",
+    "Random"
+  ],
+  "couplings": [
+    "shared_rank",
+    "independent"
+  ],
+  "metrics": [
+    "fn",
+    "fp"
+  ],
+  "sizes": [
+    32,
+    128,
+    512
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "scenarios": {
+    "fault": [
+      "missing_key",
+      "duplicate_key",
+      "label",
+      "split",
+      "scale",
+      "model",
+      "cutoff",
+      "changed_bytes",
+      "reordered_after"
+    ],
+    "valid": [
+      "clean",
+      "reordered_before",
+      "allowed_model",
+      "allowed_cutoff"
+    ],
+    "unobservable": [
+      "shared_false_unit"
+    ]
+  },
+  "targets": {
+    "site_plus_pool": 18,
+    "pairs": 21,
+    "threshold_comparisons": 357,
+    "allocations": 1260,
+    "matched_contrasts": 3780,
+    "requested_laws": 7560,
+    "scenarios": 504,
+    "method_trials": 1512,
+    "rate_profiles": 39
+  },
+  "epsilon": 1e-12,
+  "count_epsilon": 1e-10
+}

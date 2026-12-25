@@ -1,0 +1,18 @@
+{
+  "checkpoint": "v1",
+  "cohort": "toy",
+  "fold": "0",
+  "labels_sha256": "865e8f7e47df3c8c6cb6adceab50ad497d22059ce49d71b9cf488fb6a402a7fd",
+  "model": "beta",
+  "positive_definition": "one",
+  "precision": "decimal",
+  "scale": "probability",
+  "schema_version": "1",
+  "scores_sha256": "3ab0fa1c785ddd7a9afd5493c7080b00b958d73ef4eedfe40b9fed1cafff5d81",
+  "seed": "42",
+  "split": "test",
+  "task": "synthetic",
+  "transform": "identity",
+  "unit": "row",
+  "window": "index"
+}

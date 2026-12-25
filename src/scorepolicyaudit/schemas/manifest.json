@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task",
+    "cohort",
+    "unit",
+    "positive_definition",
+    "window",
+    "split",
+    "model",
+    "checkpoint",
+    "fold",
+    "seed",
+    "scale",
+    "transform",
+    "precision",
+    "schema_version",
+    "scores_sha256"
+  ],
+  "properties": {
+    "task": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "cohort": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "positive_definition": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "window": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "split": {
+      "enum": [
+        "validation",
+        "test",
+        "external"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "checkpoint": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "fold": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "seed": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "scale": {
+      "enum": [
+        "probability",
+        "logit",
+        "real"
+      ]
+    },
+    "transform": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "precision": {
+      "enum": [
+        "binary64",
+        "decimal"
+      ]
+    },
+    "schema_version": {
+      "const": "1"
+    },
+    "scores_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "labels_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

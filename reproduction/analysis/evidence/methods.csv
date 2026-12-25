@@ -1,0 +1,6 @@
+tool,release,api,scope
+scikit-fallback,0.2.0.post1,RateFallbackClassifierCV,Learns a confidence threshold from validation quantiles. The count on another batch can vary.
+reject,0.3.2,ClassificationRejector.reject,Uses class probabilities. A relative request truncates the count and breaks uncertainty ties at random.
+MLflow,3.19.0,log_metric and log_artifact,Records metrics and files. These logging calls do not recompute decisions.
+Fairlearn,0.16.0,ThresholdOptimizer,Fits a group-specific threshold policy for binary predictions under fairness constraints.
+pandas,3.0.3,simple in timed_export.py,Our script joins IDs and exports changes in contributions. It omits range calculations and replay.

@@ -1,0 +1,51 @@
+{
+  "reference": "Hand-calculated synthetic cases A and B",
+  "ids": ["A", "B", "C", "D"],
+  "labels": [1, 0, 1, 0],
+  "scores_1": [0.375, 0.625, 0.875, 0.125],
+  "scores_2": [0.875, 0.625, 0.375, 0.125],
+  "cutoff": 0.5,
+  "A": {
+    "decisions_1": [0, 1, 1, 0],
+    "decisions_2": [1, 1, 0, 0],
+    "confusion_both": {"tp": 1, "tn": 1, "fp": 1, "fn": 1},
+    "changed_ids": ["A", "C"],
+    "decision_change_rate": 0.5,
+    "introduced_fn": ["C"],
+    "resolved_fn": ["A"],
+    "introduced_fp": [],
+    "resolved_fp": []
+  },
+  "B": {
+    "scores": "scores_1",
+    "n": 4,
+    "p": 2,
+    "rate": 0.25,
+    "k": 1,
+    "coverage": 0.75,
+    "bounds_order": ["minimum", "mean", "maximum"],
+    "policies": {
+      "Random": {
+        "weights": [0.25, 0.25, 0.25, 0.25],
+        "fn": [0, 0.75, 1], "fp": [0, 0.75, 1],
+        "mpr": 0.375, "fp_per_1000": 187.5, "wpf": 0.25
+      },
+      "Closest": {
+        "weights": [0.5, 0.5, 0, 0],
+        "fn": [0, 0.5, 1], "fp": [0, 0.5, 1],
+        "mpr": 0.25, "fp_per_1000": 125, "wpf": 0.25,
+        "possible_fn_fp": [[0, 1], [1, 0]]
+      },
+      "Highest": {
+        "weights": [0, 0, 1, 0],
+        "fn": [1, 1, 1], "fp": [1, 1, 1],
+        "mpr": 0.5, "fp_per_1000": 250, "wpf": 0.5
+      },
+      "Highest-below": {
+        "weights": [1, 0, 0, 0],
+        "fn": [0, 0, 0], "fp": [1, 1, 1],
+        "mpr": 0, "fp_per_1000": 250, "wpf": 0.5
+      }
+    }
+  }
+}

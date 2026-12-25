@@ -1,0 +1,6 @@
+version,n,k,m,d,status,reason
+1.1.0,1000,200,224,106,ok,complete
+1.1.0,5000,1000,1022,512,ok,complete
+1.1.0,10000,2000,2008,995,ok,complete
+1.1.0,21521,4304,4347,2070,probability_limit,work_limit
+1.1.0,50000,10000,10024,4930,probability_limit,work_limit

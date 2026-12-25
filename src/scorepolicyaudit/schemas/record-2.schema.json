@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "results": {
+            "required": [
+              "metrics.csv"
+            ]
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "labels_sha256": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "maxProperties": 1
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "source_labels_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "source_manifest_sha256": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source_labels_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "allocation": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "candidates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "d": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "k": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "m": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "strict": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "k",
+        "strict",
+        "m",
+        "d",
+        "candidates",
+        "available"
+      ],
+      "type": "object"
+    },
+    "calculation_version": {
+      "const": "binary-policy-1"
+    },
+    "labels_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "cohort": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "fold": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "labels_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "positive_definition": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "precision": {
+          "enum": [
+            "binary64",
+            "decimal"
+          ]
+        },
+        "scale": {
+          "enum": [
+            "probability",
+            "logit",
+            "real"
+          ]
+        },
+        "schema_version": {
+          "const": "1"
+        },
+        "scores_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "seed": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "validation",
+            "test",
+            "external"
+          ]
+        },
+        "task": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "transform": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "unit": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "window": {
+          "pattern": "^\\S(?:.*\\S)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "cohort",
+        "unit",
+        "positive_definition",
+        "window",
+        "split",
+        "model",
+        "checkpoint",
+        "fold",
+        "seed",
+        "scale",
+        "transform",
+        "precision",
+        "schema_version",
+        "scores_sha256"
+      ],
+      "type": "object"
+    },
+    "manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "output": {
+      "pattern": "^run-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "package_version": {
+      "const": "1.2.0"
+    },
+    "policy_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "record_schema": {
+      "const": "record-2"
+    },
+    "reference_run": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "\\S",
+          "type": "string"
+        }
+      ]
+    },
+    "results": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rows.csv": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rows.csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "metrics.csv": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "rows.csv": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rows.csv",
+            "metrics.csv"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "run_id": {
+      "pattern": "^run-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1"
+    },
+    "source_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source_labels_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_manifest_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "package_version",
+    "run_id",
+    "output",
+    "reference_run",
+    "manifest",
+    "manifest_sha256",
+    "labels_sha256",
+    "source_manifest_sha256",
+    "source_labels_sha256",
+    "policy_sha256",
+    "results",
+    "allocation",
+    "record_schema",
+    "calculation_version",
+    "source_fingerprint"
+  ],
+  "title": "ScoreRuleDiff 1.2.0 saved run",
+  "type": "object"
+}

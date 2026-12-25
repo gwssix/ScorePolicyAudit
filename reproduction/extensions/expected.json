@@ -1,0 +1,92 @@
+{
+  "aggregate_tables": {
+    "exp01/sites.csv": "f851c8282e381ba8ceec2e5750f32265da926e4481ab2376bd304752d1d4ed22",
+    "exp02/pairs.csv": "21af37c91485d576df5bf9ed5a5e84fa67e7496d62a38da33a8ceeef997ebf85",
+    "exp03/thresholds.csv": "89e563327ddd64712ae02f3bcb7cb76104b4f633f471581e95a6b66dfd3b9f81",
+    "exp04/allocations.csv": "e04698171b3802602a0f4238b92e3e8e07e872d45d3470e47ad2157a38bf48fd",
+    "exp04/bridge.csv": "4a4e6c478a4551b306e205fc5e842289fd93bff6962607f0126826ba1f3d4947",
+    "exp04/contrasts.csv": "9451bae0a28eb72f7f9138253f2f9c78982e60889934533d05d49ae76946de54",
+    "exp04/gaps.csv": "526cf1a2cc4684db7897e9005053e7302294b585e349648069ac793c7aa240de",
+    "exp04/profiles.csv": "18230d93adca32b94bf93db957fe3d42c65de243d48c76c01803ba161dd3c028",
+    "exp05/trials.csv": "aebed466c643fe1ec0fe516372c21770f55639be30a5a23027c6a24c390ddd55",
+    "exp06/rates.csv": "db2cf622ad5e720555ffe88725e7be6c1b53248c5577be24b738f63c0720e6bc"
+  },
+  "summary": {
+    "detection.csv": "3e2a80f02d312605b3fddd0602e566620828f7d3432be34a3aeaef6612c220e7",
+    "effects.csv": "c8682b49943962ecd0c889bad330f7b75d11bb8069fcfbcfda30dde61299911b",
+    "precision.csv": "3b1ea5d4fa772c06526ded98016532b595e15b107f23a9670f6c7f52e3302cc1",
+    "quota.csv": "5988cf7c5e7f26db7204eb6f82c0b2a49d9bdcbf32e633d599f3643e665a0cb4",
+    "summary.json": "b0d15d4933a4f8feeb8a87ec0a0fb87bdb4109846477af563838e4ffa93595a4",
+    "time_summary.csv": "daaf569678b166a2dcd3ff488f38d9dadec27fb1d0b1330b9ec0e5f9e2243894",
+    "turns.csv": "a3dad6773dd9652931928a6530ca9e9ea01974c1b0d918124b007469dbf2e344"
+  },
+  "crosscheck": {
+    "cases": {
+      "allocation_ok": 1258,
+      "allocation_shortage": 2,
+      "contrast_ok": 7536,
+      "contrast_shortage": 24
+    },
+    "checked": {
+      "allocation_fields": 17640,
+      "allocations": 13860,
+      "bridge": 756,
+      "coupling_gaps": 3780,
+      "coupling_keys": 18900,
+      "extremes": 15072,
+      "grid": 10710,
+      "law_keys": 37800,
+      "legacy_events": 72,
+      "legacy_means": 24,
+      "means": 7536,
+      "missing_law": 168,
+      "pairs": 630,
+      "profiles": 405,
+      "rates": 936,
+      "sign_probabilities": 30144,
+      "sites": 540,
+      "synthetic_alert": 1512,
+      "synthetic_cause": 1512,
+      "synthetic_correct_reason": 1512,
+      "synthetic_expected": 1512,
+      "synthetic_group": 1512,
+      "synthetic_records_match": 1512,
+      "synthetic_replay": 1512,
+      "synthetic_summary_matches": 1512,
+      "timing": 1512
+    },
+    "largest_difference": {
+      "count": 4.5120551090700346e-14,
+      "fraction": 8.888888888888889e-17,
+      "probability": 3.27310509490498e-29
+    },
+    "no_audit_or_kit_imports": true,
+    "placements": 1280,
+    "synthetic": {
+      "external_only": 36,
+      "per_method_faults": 324,
+      "trials": 1512,
+      "valid": 144
+    }
+  },
+  "original_legacy": {
+    "audits.json": "39dd173f9545768e5c682eeba0117cc83497e102b4a14cc3003a0176d4b35a30",
+    "curves.csv": "1405878fd8c5b47c187ac399735cc5fab86892b38d0501a288bb1a6e4310587a",
+    "figure2.csv": "10d3a37039bdbfbda4a0043c268ff731f5d35f78e0d9c4d6f906b89cd03a7c01",
+    "figure3.csv": "172a60183f773ecc6d36fd5c226efb2f1fa171955a79cbbaba73ede16c3d4394",
+    "five_rows.csv": "3be83580abbccc85e6803ff942ffd65410c3979fdbb6feb6142f714be812262f",
+    "five_rows.json": "ae3d546ce85e446cd93e8201a54679f6f40b6fc5562b3a1e7d5c69f986e2e3db",
+    "models.json": "53001902ad7a69daace57a33a4ced74c1d915784fb9bb6857e82864ae8560119",
+    "ordinal.json": "11c22318b4491702a684d77eb2d0719288ade6b284b243782d04729793ce2dd7",
+    "ordinal_both.csv": "3975d15eb7f1f65e934223d0ff78d34c39ce7a7affd4bcd6ee9d21abda382b17",
+    "panels.csv": "c440b01f16a11d52a41dd41f1c09a4bb3035914777b97b25e618b26ed1f3867d",
+    "panels.json": "7d3c5807fa46aa3fca3bf425855b96a4cabf06c907bdfd051a1d3249cb689ae6",
+    "pooled.csv": "650860296c643f0e34b27eb5c0b42d1c8557e7bb3682314a10b07e61da6645bd",
+    "probabilities.csv": "05537f119fb932e06847b225c2cb35338f0bba49d23ed7c84fa26dae804f67e0",
+    "sensitivity.json": "a0d860e9744a3d05b48f5c3d5268292cfdf59798308541ec11113379dad96ed8",
+    "shortages.csv": "55e5032b75120cf206ae7fa5ecea55d43bba3030e9a6326a46e819b2b2020e61",
+    "svm_contributions.csv": "7dacf3c6fbccf8a1a472ac98d7036b27b449ed41a2c793501067cf2ddf743e4d",
+    "svm_quotas.csv": "1d9699bf6f6c50a6b87a3f60f605e95a1b2b0d62659088aebeaade1b79ad24f9"
+  },
+  "timing_source": "4b8d562ae23a6c5dfc8c7e1175babf3f02c89af13f0d7f45d3b0a3ed57d04961"
+}
