@@ -6,24 +6,22 @@ Two classifiers can miss the same number of positives and miss different people.
 
 Use saved binary scores. The package does not train models or predict what happens after review.
 
-## Inspect this local build
+## Start here
 
-See the [build record](BUILD_RECORD.md) for attribution, development history and the scope of the installation evidence. This is a local review copy. No public release is claimed.
-
-- [Six local archives](archives/) and [checksums](archives/SHA256SUMS.txt)
-- [Reproduction guide](reproduction/README.md) and [analysis plan](reproduction/extensions/PROTOCOL.md)
-- [Worked example](docs/Usage.md) and [API manual](docs/API.md)
-
-For the full study, use the checkout option in the reproduction guide. Use the release option only after the versioned files are published and available. For offline verification, supply the three previously obtained reference inputs with the inputs option. The frozen source ZIP contains the developer version of this README.
+- **Try the software.** Install the wheel below and run the four-observation example. It uses synthetic data and needs no study files.
+- **Reproduce the study.** Follow the [reproduction guide](reproduction/README.md) with `--source checkout`. The verifier reads the [six bundled archives](archives/) and checks their [SHA-256 digests](archives/SHA256SUMS.txt). The three study inputs are distributed separately.
+- **Identify the build.** See the [build record](BUILD_RECORD.md) for the software's origins, the scope of the installation checks and the differences between builds. See [CITATION.cff](CITATION.cff) for citation details.
 
 ## Try it in a fresh environment
 
-Install the local wheel from the directory containing it. A checkout can instead be installed from its root with `python -m pip install .`. For a source archive, pass `scorepolicyaudit-1.0.0.tar.gz` to pip. A source build requires setuptools 80.9 or later. No public package index or DOI is required.
+Activate a clean Python environment and run both commands from the repository root, where `archives/` and `src/` are located.
 
 ```text
-python -m pip install --no-index --no-deps ./scorepolicyaudit-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./archives/scorepolicyaudit-1.0.0-py3-none-any.whl
 python -m scorepolicyaudit demo
 ```
+
+If you have only the wheel, run the install command from its directory and omit `archives/` from the path. To build from source, use `python -m pip install .` in the source directory or install `./archives/scorepolicyaudit-1.0.0.tar.gz` from the repository root. Source builds require setuptools 80.9 or later.
 
 The example below uses only the two synthetic tables in the installation. Run it from any working directory.
 

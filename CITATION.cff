@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "For this local development build, cite the version and record the source fingerprint. No release DOI has been assigned to this build."
+message: "Please cite ScorePolicyAudit version 1.0.0. For reproducibility, also record the repository commit or the SHA-256 digest of the distribution you used."
 title: "ScorePolicyAudit"
 type: software
 version: "1.0.0"

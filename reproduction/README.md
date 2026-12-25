@@ -1,18 +1,18 @@
 # Reproduce the ScorePolicyAudit 1.0.0 analyses
 
-The [software documentation](../docs/Usage.md) starts with four synthetic observations. This guide checks the larger study. The release contains the analysis code, the study kit, aggregate reference tables and two installation formats. It does not contain a manuscript, participant identifiers, individual study scores, trained models or private data.
+To try the software on four synthetic observations, follow the [quick start](../README.md#try-it-in-a-fresh-environment). To reproduce the study, use the full repository, including `archives/` and `reproduction/`. The wheel alone does not contain the analysis scripts or reference tables.
 
-## Choose a path
+## Choose the input files
 
-- **Check the public release.** Get a copy of the [versioned repository](https://github.com/gwssix/ScorePolicyAudit/tree/v1.0.0) and follow the commands below with `--source release`. The verifier downloads each release file through an unauthenticated HTTPS request, checks its SHA-256 digest, and only then extracts the files.
-- **Check a saved snapshot.** Replace `--source release` with `--source checkout`. This reads the six files and checksum inventory under [archives](../archives/). This path is useful if GitHub release downloads are unavailable. It still obtains the three study inputs from their publishers unless `--inputs` is specified.
-- **Inspect the individual steps.** The [frozen command guide](analysis/docs/reproduce.md) reproduces individual outputs. Its references to local study preparation describe the original snapshot. Use the files in [archives](../archives/) and the release links in this guide for this version. An earlier figure number in the original kit may differ from the current display. Use the mapping below.
+Use **`--source checkout`** with this repository. The verifier reads the [six archives](../archives/) and [checksum inventory](../archives/SHA256SUMS.txt) from disk. It checks their SHA-256 digests before extraction. This route works from a downloaded repository snapshot without a GitHub release or tag.
 
-## One complete check
+The verifier also needs [three external inputs](public_inputs.csv). By default it downloads them from their providers. Review the [input sources and terms](#input-sources-and-terms) first. If you already have the files, use the [saved-input command](#reuse-saved-inputs) below.
 
-Start in the repository root. Review the [input sources and terms](#input-sources-and-terms) before running the analysis. The following commands require CPython 3.11.9 to match the recorded study environment. The library itself supports Python 3.11 and later. The pinned analysis wheels cover 64-bit Windows and Linux on x86-64 and macOS on Apple silicon.
+## Prepare the study environment
 
-Create a dedicated virtual environment. It will receive both the study dependencies and the frozen software wheel.
+Run the commands from the repository root. The library supports Python 3.11 and later. The study verifier requires **CPython 3.11.9** to match the recorded environment. The dependency file pins wheels for 64-bit Windows and Linux on x86-64 and for macOS on Apple silicon.
+
+Create a new virtual environment outside the repository. Use a different directory if `spa-env` already exists.
 
 **macOS and Linux**
 
@@ -30,19 +30,44 @@ py -3.11 -m venv ..\spa-env
 
 **All three systems**
 
+Check that `python --version` reports `Python 3.11.9`. If it reports another patch version, create the environment with the full path to the CPython 3.11.9 interpreter. Then install the pinned dependencies.
+
 ```text
 python -I -m pip --isolated install --only-binary=:all: --require-hashes -r reproduction/requirements.txt
 python -I -m pip --isolated check
-python -I -B -X utf8 reproduction/verify_release.py --source release
 ```
 
-A complete run ends with `SPA_VERIFIED` and a JSON receipt. It takes several minutes, depending on the host and the three data providers. By default, the inputs and working files exist only in a temporary directory. To examine the outputs locally, use a new folder outside the checkout.
+## Run the complete check
+
+```text
+python -I -B -X utf8 reproduction/verify_release.py --source checkout
+```
+
+A successful run prints `SPA_VERIFIED` followed by a JSON receipt. The verifier installs the bundled wheel into the active environment. By default it discards the temporary work directory after the run.
+
+To keep the tables, figures and `receipt.json`, use this command instead.
 
 ```text
 python -I -B -X utf8 reproduction/verify_release.py --source checkout --out ../spa-study
 ```
 
-The output folder includes the original public data in `raw`. Protect this directory and do not upload it. To avoid fetching the inputs again, supply `--inputs ../spa-study/raw` on another run with a different destination. This option checks the input digests and is intended for local use. The hosted jobs always obtain fresh inputs. A network failure never counts as a successful replay.
+Choose a new directory outside the repository. It will also contain the input files under `raw/`. Keep this directory private and do not upload it.
+
+## Reuse saved inputs
+
+Place the three unmodified files listed in [public_inputs.csv](public_inputs.csv) in a single folder. The example uses the files saved by a previous run with `--out ../spa-study`. If the files are elsewhere, replace `../spa-study/raw` with their directory.
+
+```text
+python -I -B -X utf8 reproduction/verify_release.py --source checkout --inputs ../spa-study/raw --out ../spa-repeat
+```
+
+With the dependencies already installed, this command requires no downloads. The verifier checks each input digest. A missing or changed file stops the run.
+
+## Optional release check
+
+Use `--source release` in place of `--source checkout` only when a public GitHub Release tagged `v1.0.0` provides all six archives and `SHA256SUMS.txt`. That mode downloads the seven files without authentication and checks them against [reference.json](reference.json). A tag alone is insufficient. The [hosted workflow](../.github/workflows/reproduce.yml) always fetches the study inputs and discards its workspace.
+
+For individual analysis commands, see the [archived guide](analysis/docs/reproduce.md). It describes the original study workspace. Use the output mapping below for the current figure numbers.
 
 ## What the verifier checks
 
