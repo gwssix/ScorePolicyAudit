@@ -59,7 +59,7 @@ jobs:
             assert os.getenv('GITHUB_ACTIONS')=='true' and platform.python_version()=='3.11.9' and platform.system()in ('Linux','Darwin')
            if mode=='ubuntu-offline':assert platform.system()=='Linux' and platform.machine()=='x86_64'
            with tempfile.TemporaryDirectory()as temp:
-            root=Path(temp)
+            root=Path(temp).resolve(strict=True)
             (root/WHEEL).write_bytes(data(WHEEL))
             archive=data(STUDY)
             with zipfile.ZipFile(io.BytesIO(archive))as z:
