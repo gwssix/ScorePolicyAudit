@@ -150,6 +150,9 @@ def collect(source, destination):
 
 
 def unpack(path, where, expected, prefix=""):
+    # Normalize the extraction root just like each destination. A temporary
+    # directory may have a different absolute spelling through a filesystem link.
+    where = where.resolve(strict=True)
     wanted = {prefix + n: h for n, h in expected.items()}
     with zipfile.ZipFile(path) as z:
         require(len(z.namelist()) == len(wanted) and set(z.namelist()) == set(wanted),

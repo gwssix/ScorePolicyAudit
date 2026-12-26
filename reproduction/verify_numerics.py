@@ -99,7 +99,7 @@ def main():
     require(source_fingerprint() == EXPECTED["product_fingerprint"], "Wrong installed build")
     with tempfile.TemporaryDirectory() as tmp, localcontext() as ctx:
         ctx.prec = 100
-        temp = Path(tmp)
+        temp = Path(tmp).resolve(strict=True)
         unpack(ROOT / "archives" / (STUDY + ".zip"), temp, EXPECTED["study"], STUDY + "/")
         bench = temp / STUDY / "benchmarks"
         if args.suite in ("oracle", "all"):
