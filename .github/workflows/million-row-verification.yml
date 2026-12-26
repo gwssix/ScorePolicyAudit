@@ -1,0 +1,106 @@
+name: Million-row synthetic regression
+"on":
+  push:
+    branches: ["check/million-312369b"]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} / CPython 3.11.9 / 9 cells
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Verify the wheel, synthetic inputs, exact and approximate outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - hosted <<'PY'
+          """Check the nine predeclared million-row synthetic probability cases. Uses only the locked public bundle."""
+          from pathlib import Path
+          import subprocess,sys,hashlib,platform,io,json,os,zipfile,urllib.request,time
+          from decimal import Decimal,localcontext
+          from urllib.parse import urlparse
+          import tempfile
+
+          COMMIT="312369b85b29f95481043a524023a28fb8290016"
+          ROOT='https://raw.githubusercontent.com/gwssix/ScorePolicyAudit/'+COMMIT+'/archives/'
+          WHEEL='scorepolicyaudit-1.0.0-py3-none-any.whl'
+          STUDY='ScorePolicyAudit_1.0.0_Study.zip'
+          EXPECTED={WHEEL:"14b4f38e86fc73b9ccf2e8d4f32dcfb64183880b387330b90e62002fb5265116",STUDY:"34eb631e79b972e9d180be70a5271d0b2334977dcd6a3d3493c432d0a9e90b81"}
+          def data(name):
+           if sys.argv[1]=='hosted':
+            for j in range(3):
+             try:
+              with urllib.request.urlopen(ROOT+name,timeout=45)as resp:
+               assert resp.status==200 and resp.geturl()==ROOT+name
+               body=resp.read(1000001)
+              break
+             except OSError:
+              if j==2:raise
+              time.sleep(5)
+           else:body=Path(name).read_bytes()
+           assert len(body)<1000000 and hashlib.sha256(body).hexdigest()==EXPECTED[name]
+           return body
+          def run(cmd,timeout):
+           return subprocess.check_output([str(x)for x in cmd],timeout=timeout,stderr=subprocess.STDOUT,text=True)
+          def evaluate():
+           assert __debug__ and sys.flags.isolated and sys.dont_write_bytecode
+           mode=sys.argv[1]
+           assert mode in ('hosted','ubuntu-offline','test')
+           if mode=='hosted':
+            assert os.getenv('GITHUB_ACTIONS')=='true' and platform.python_version()=='3.11.9' and platform.system()in ('Linux','Darwin')
+           if mode=='ubuntu-offline':assert platform.system()=='Linux' and platform.machine()=='x86_64'
+           with tempfile.TemporaryDirectory()as temp:
+            root=Path(temp)
+            (root/WHEEL).write_bytes(data(WHEEL))
+            archive=data(STUDY)
+            with zipfile.ZipFile(io.BytesIO(archive))as z:
+             assert z.testzip()is None
+             prefix=STUDY[:-4]+'/benchmarks/'
+             for f in z.namelist():
+              if f.startswith(prefix):
+               p=root/f
+               assert p.resolve().is_relative_to(root)
+               p.parent.mkdir(parents=True,exist_ok=True)
+               p.write_bytes(z.read(f))
+            env=root/'env'
+            run([sys.executable,'-I','-B','-m','venv',env],180)
+            py=env/('Scripts/python.exe' if os.name=='nt'else'bin/python')
+            run([py,'-I','-B','-m','pip','--isolated','install','--no-cache-dir','--no-compile','--no-index','--no-deps',root/WHEEL],150)
+            run([py,'-I','-B','-m','pip','--isolated','check'],90)
+            cases=[]
+            n=512 if mode=='test'else 1000000
+            for g in ['continuous','0.01','0.1']:
+             exact=None
+             for method in ['auto','float64','exact']:
+              print('BEGIN',n,g,method,flush=True)
+              out=run([py,'-I','-B','-X','utf8',root/prefix/'replay_cell.py',n,g,method],10800 if mode=='ubuntu-offline' else 1260)
+              item=json.loads(out)
+              assert item['status']=='PASS' and (item['requested'], item['grid'], item['n'])==(method,g,n)
+              assert Decimal(item['maximum_absolute_gap'])<=Decimal('1e-12')
+              assert item['used'] in ['float64','exact'] and item['observed_seconds']>0
+              assert abs(sum(Decimal(item['probability'][q])for q in ['lt','eq','gt'])-1)<=Decimal('1e-12')
+              print('BENCH_CELL '+json.dumps(item,sort_keys=True,allow_nan=False),flush=True)
+              cases.append(item)
+              if method=='exact':exact=item['probability']
+             for row in cases[-3:]:
+              for q in ['lt','eq','gt','reversal']:
+               a,b=row['probability'][q],exact[q]
+               assert (a is None)==(b is None)
+               if b is None:continue
+               gap=abs(Decimal(a)-Decimal(b))
+               assert gap<=Decimal('1e-12') and gap<=Decimal(b)*Decimal('1e-10')
+            print('BENCH_OK '+json.dumps(dict(n=n,python=platform.python_version(),os=platform.system(),arch=platform.machine(),wheel=EXPECTED[WHEEL],study=EXPECTED[STUDY],commit=COMMIT,mode=mode,cases=len(cases)),sort_keys=True),flush=True)
+          if __name__=='__main__':
+           with localcontext()as d:
+            d.prec=100
+            evaluate()
+          PY
