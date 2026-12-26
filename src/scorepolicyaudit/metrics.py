@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Expected errors use the original N and P, never the decided denominators."""
 from math import fsum
 from types import MappingProxyType

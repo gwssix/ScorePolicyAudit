@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Aggregate reports. The default output excludes row IDs, paths and descriptions."""
 from collections import Counter
 from fractions import Fraction

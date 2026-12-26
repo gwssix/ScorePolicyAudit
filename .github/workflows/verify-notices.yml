@@ -1,0 +1,70 @@
+name: Verify ScorePolicyAudit 1.0.0 with file notices
+"on":
+  push:
+    branches: ["check/validation-1.0.0-9-14r"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    name: ${{ matrix.os }} / ${{ matrix.suite }} / 3.11.9
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+        suite: [matrix, boundaries, study]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONNOUSERSITE: "1"
+    steps:
+      - name: Check out this commit without persistent credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the reference interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Inspect notices, source identity and all archive digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B reproduction/verify_licenses.py
+          python -I -m venv "$RUNNER_TEMP/checks"
+          py="$RUNNER_TEMP/checks/bin/python"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-index --no-deps archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Replay 90 probability cells including 9 million-row calls
+        if: matrix.suite == 'matrix'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checks/bin/python" -I -B -X utf8 reproduction/verify_numerics.py matrix
+      - name: Check 21 boundary calls including 15 million-row calls
+        if: matrix.suite == 'boundaries'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checks/bin/python" -I -B -X utf8 reproduction/verify_numerics.py edges
+      - name: Check 1536 small and 640 seeded configurations
+        if: matrix.suite == 'boundaries'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checks/bin/python" -I -B -X utf8 reproduction/verify_numerics.py oracle
+      - name: Install the pinned analysis environment
+        if: matrix.suite == 'study'
+        shell: bash
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/checks/bin/python"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: --require-hashes -r reproduction/requirements.txt
+          "$py" -I -m pip --isolated check
+      - name: Verify both installations, 185 conditions, six analyses and eight figures
+        if: matrix.suite == 'study'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checks/bin/python" -I -B -X utf8 reproduction/verify_release.py --source checkout

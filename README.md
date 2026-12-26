@@ -8,6 +8,8 @@ Use saved binary scores. The package does not train models or predict what happe
 
 ## Start here
 
+This verification build keeps version 1.0.0. It includes per-file MIT notices and a corrected benchmark check for explicit Float64 requests. Keep the commit or archive digest with saved runs. The [numerical checks](reproduction/README.md#check-the-build-and-the-numerical-tests-offline) work without downloading study data.
+
 - **Try the software.** Install the wheel below and run the four-observation example. It uses synthetic data and needs no study files.
 - **Reproduce the study.** Follow the [reproduction guide](reproduction/README.md) with `--source checkout`. The verifier reads the [six bundled archives](archives/) and checks their [SHA-256 digests](archives/SHA256SUMS.txt). The three study inputs are distributed separately.
 - **Identify the build.** See the [build record](BUILD_RECORD.md) for the software's origins, the scope of the installation checks and the differences between builds. See [CITATION.cff](CITATION.cff) for citation details.

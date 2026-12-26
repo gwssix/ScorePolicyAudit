@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Direct tests of the public path, independent of the benchmark adapter."""
 from dataclasses import replace
 from itertools import permutations

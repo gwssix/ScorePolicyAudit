@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Run the first Python block in README.md against the installed package."""
 from importlib import metadata
 from pathlib import Path

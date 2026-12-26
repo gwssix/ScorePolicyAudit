@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Compare every four-row assignment with an independent subset enumeration."""
 
 import json

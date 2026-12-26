@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Synthetic regression tests for iterable exceptions and typed run inventories."""
 import json
 from pathlib import Path

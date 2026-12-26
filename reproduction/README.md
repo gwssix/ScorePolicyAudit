@@ -2,6 +2,22 @@
 
 To try the software on four synthetic observations, follow the [quick start](../README.md#try-it-in-a-fresh-environment). To reproduce the study, use the full repository, including `archives/` and `reproduction/`. The wheel alone does not contain the analysis scripts or reference tables.
 
+## Check the build and the numerical tests offline
+
+Run these commands at the repository root with Python 3.11 or later in a new virtual environment. The licensed source files, the executable wheel and the matching study archive must come from the same checkout. The numerical checks use only synthetic inputs and the Python standard library. The full study commands below require a separate environment.
+
+```text
+python -I -B reproduction/verify_licenses.py
+python -I -m pip install --no-index --no-deps ./archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+python -I -B reproduction/verify_numerics.py oracle
+python -I -B reproduction/verify_numerics.py edges
+python -I -B reproduction/verify_numerics.py matrix
+```
+
+The oracle checks 1,536 small cases, including 252 candidate shortages, and 640 seeded checks. The edge suite covers 15 million-row boundary calls and six smaller ones. The matrix tests ten sizes, three grids and three requests per grid, including all nine million-row cells. Allow several minutes or more for Exact. Each cell runs once in a fresh process. These are correctness checks. Their run times do not replace recorded medians.
+
+The analysis and reference filenames retain the v21-r1 label for the original six experiments. The analysis plan records the wheel used at that time. The [build record](../BUILD_RECORD.md) identifies the current wheel. Reproduce earlier saved runs using their original software.
+
 ## Choose the input files
 
 Use **`--source checkout`** with this repository. The verifier reads the [six archives](../archives/) and [checksum inventory](../archives/SHA256SUMS.txt) from disk. It checks their SHA-256 digests before extraction. This route works from a downloaded repository snapshot without a GitHub release or tag.

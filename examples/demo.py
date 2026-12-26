@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Run after installation with python -m examples.demo."""
 import json
 from pathlib import Path

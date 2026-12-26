@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Binary64 sign probabilities for independent and nested boundary draws.
 
 Each relative PMF starts at a mode. Both tails are summed directly. Tiny

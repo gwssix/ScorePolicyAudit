@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Integer tail sums with adjacent ratios, including the shared-prefix mixture.
 
 A block carries integer weights for its first and next points, and the sum

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Controlled rounding of public score representations, no model fitting.
 """
 from decimal import Decimal, ROUND_HALF_EVEN

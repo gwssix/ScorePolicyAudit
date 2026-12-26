@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Independent four-row reference for synthetic policies. Only the standard library is used.
 
 For every size-k subset, compute its total utility. Every maximizing subset

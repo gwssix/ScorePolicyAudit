@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Run a small local audit or inspect two saved runs."""
 import argparse
 from importlib.resources import files

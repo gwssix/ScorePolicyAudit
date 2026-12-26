@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Exact sign probabilities for right minus left for both rank couplings."""
 from fractions import Fraction
 from math import comb

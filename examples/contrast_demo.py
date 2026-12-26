@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Five synthetic observations. Run from the source root with -m examples.contrast_demo."""
 import json
 from pathlib import Path

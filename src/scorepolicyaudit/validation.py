@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Raw bytes are hashed and parsed from the same snapshot."""
 import csv
 import hashlib

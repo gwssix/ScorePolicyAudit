@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Independent shared-order enumeration, count identities and resource contracts."""
 from collections import Counter
 from decimal import Decimal

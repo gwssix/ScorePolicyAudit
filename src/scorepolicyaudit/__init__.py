@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Local auditing of binary decision and withholding policies."""
 from .core import VERSION as __version__, AuditError
 from .validation import load_scores, load_labels, register

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Synthetic acceptance checks based on documented public behavior. No source imports."""
 import csv, json, sys, subprocess
 from pathlib import Path

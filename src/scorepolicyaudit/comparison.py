@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Compare two outcomes by ID, never by the physical order of their rows."""
 import csv
 from dataclasses import replace

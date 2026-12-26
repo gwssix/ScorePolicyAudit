@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Recount the examples with no package or reproduction-kit imports.
 
 The arithmetic below counts pairs of selected-error totals before subtraction.

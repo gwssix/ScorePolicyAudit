@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """All run artifacts are committed together under a fresh, unguessable name."""
 import csv
 import hashlib

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Tests for the probability_method contract and both rank couplings."""
 from decimal import Decimal
 from fractions import Fraction

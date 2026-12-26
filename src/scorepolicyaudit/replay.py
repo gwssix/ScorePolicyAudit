@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Strict byte checks precede reconstruction. Never trust paths from a record."""
 from pathlib import Path
 import re

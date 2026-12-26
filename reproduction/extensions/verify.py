@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Independent aggregate reconstruction for the extended SoftwareX analysis.
 Uses standard Python only. No product, kit, experiment or plotting imports.
 """

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Small, deterministic synthetic inputs. No production data required."""
 import csv
 from pathlib import Path

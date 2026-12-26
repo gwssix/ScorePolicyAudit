@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Build from a reviewed file set and inspect the two local distributions."""
 import argparse
 import base64

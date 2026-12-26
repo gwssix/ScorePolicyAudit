@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Public inputs and aggregate-only comparisons. Python 3.11+.
 Run with -I -B. Package bytes are checked before the first calculation.
 """

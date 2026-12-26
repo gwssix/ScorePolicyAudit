@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Check the geometry behind an aggregate example without sharing individual scores.
 """
 import csv,io,hashlib,json,zipfile

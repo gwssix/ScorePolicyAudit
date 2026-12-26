@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Compare four withholding rules, then inspect an unavailable budget."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

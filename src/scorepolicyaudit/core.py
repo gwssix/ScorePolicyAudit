@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Immutable contracts shared by input, computation and audit layers."""
 from dataclasses import dataclass, field
 from decimal import Decimal

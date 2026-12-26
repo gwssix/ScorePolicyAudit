@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Historical fixtures retain the exact synthetic file bytes emitted by each release."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import chdir

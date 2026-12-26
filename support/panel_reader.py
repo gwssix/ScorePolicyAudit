@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Read only the two fixed public distributions. No previous exports, R objects or package imports."""
 from __future__ import annotations
 import bz2,csv,hashlib,io,json,math,struct,zipfile

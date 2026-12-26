@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Resolve user paths first and verify the saved ID against the actual folder."""
 from contextlib import chdir
 import json

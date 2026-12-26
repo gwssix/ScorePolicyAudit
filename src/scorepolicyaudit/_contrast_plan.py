@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Count work before allocating probability states or expanding combinations."""
 from dataclasses import dataclass
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Exact extrema for two fixed-budget rules under shared or independent tie orders."""
 from dataclasses import dataclass
 from fractions import Fraction

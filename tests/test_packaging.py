@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Exercise the packaged example using public calls and an independent answer."""
 import hashlib
 from importlib import metadata, resources

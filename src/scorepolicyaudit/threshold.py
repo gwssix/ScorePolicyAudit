@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Selection sees validation labels only. Transfer has no target label argument."""
 from decimal import Decimal
 from fractions import Fraction

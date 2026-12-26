@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Read only the fixed public inputs, print counts and keep row-level data temporary.
 """
 import sys

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Preflight a paired experiment without generating row-level output."""
 from dataclasses import dataclass
 from decimal import Context, MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, localcontext

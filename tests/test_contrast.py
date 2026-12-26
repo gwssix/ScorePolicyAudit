@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """End-to-end tests of the new operation using only synthetic observations."""
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Inexact, localcontext

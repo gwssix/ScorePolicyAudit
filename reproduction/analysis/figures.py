@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """No generative image output is used. Helper for the current article. Use ReportLab 4.4.10.
 """
 import argparse, json, math

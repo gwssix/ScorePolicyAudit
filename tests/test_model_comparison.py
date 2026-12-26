@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Model substitutions use a fixed decision rule and exactly the same observations."""
 import csv
 import json

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 import argparse,csv,hashlib,io,json,shutil,sys
 from pathlib import Path
 from decimal import Decimal as D,ROUND_HALF_UP

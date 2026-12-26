@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Exercise distribution metadata and package resources after installation."""
 from importlib import metadata, resources
 from inspect import signature

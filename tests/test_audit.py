@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Observable safety and error-flow properties of the public audit interface."""
 from contextlib import redirect_stdout
 from dataclasses import replace

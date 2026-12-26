@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Offline acceptance checks for an installed ScorePolicyAudit distribution.
 
 Run with the installed interpreter and -I. All data are synthetic. The script

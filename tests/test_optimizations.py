@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Regression tests for input, ordering, tie and storage optimisations."""
 import csv
 from dataclasses import replace

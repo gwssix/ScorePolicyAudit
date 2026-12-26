@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Reproduce the 1.0.0 study from an archive set, without reading a research workspace.
 
 Run with the locked dependencies in a new virtual environment. Only aggregate
@@ -223,6 +225,7 @@ def install_and_test(work):
     step("frozen wheel", [*pip, "--force-reinstall", archives / WHEEL], work)
     step("installed example", ["tools/check_install.py"], source)
     step("study smoke", ["reproduce.py", "smoke"], study)
+    step("negative boundary controls", ["benchmarks/test_boundary_contract.py"], study)
     # Build the source distribution in a separate target. Compare every installed
     # module, schema and synthetic sample to the release source.
     alt = work / "sdist-target"
@@ -329,7 +332,10 @@ def run_audit(args, work):
     require(EXPECTED["software"] == PROJECT and EXPECTED["version"] == "1.0.0", "Wrong release")
     archives = work / "artifacts"
     routes = collect(args.source, archives)
-    print("PASS six archives and checksum inventory", flush=True)
+    sys.path.insert(0, str(HERE))
+    from verify_licenses import verify
+    verify(archives, EXPECTED)
+    print("PASS six archives, licenses, build identities and checksum inventory", flush=True)
     unpack(archives / (STUDY + ".zip"), work, EXPECTED["study"], STUDY + "/")
     unpack(archives / (SOURCE + ".zip"), work, EXPECTED["source"], SOURCE + "/")
     unpack(archives / (REFERENCE + ".zip"), work, EXPECTED["reference"], REFERENCE + "/")

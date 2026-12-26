@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Rebuild all article numbers, table bodies and plot inputs from checked results.
 Run with Python 3.11+ in normal mode. See README.md for the input contract.
 """
@@ -38,7 +40,7 @@ def make(study,results,raw,out):
     e=Path(__file__).parent/"evidence"
     b=study/"benchmarks/measured"
     wheel=only((study/"kit/wheel").glob("*.whl"))
-    assert sha(wheel)=="14b4f38e86fc73b9ccf2e8d4f32dcfb64183880b387330b90e62002fb5265116"
+    assert sha(wheel)=="d8f31e03e1c2cdd5c9187eff91739358791e922f65abc705ab343a5044feea5d"
     for item in records(study/"public_inputs.csv"):
         src=raw/item["file"]
         assert src.parent.resolve()==raw.resolve() and src.stat().st_size==int(item["bytes"])
@@ -113,7 +115,7 @@ def make(study,results,raw,out):
     panel=js(results/"panels.json")
     lines=records(results/"panels.csv")
     pooled=records(results/"pooled.csv")
-    assert panel["build"]==sy["fingerprint"] and panel["version"]==version
+    assert panel["build"]=="93dae0d6f7fd6da3e5309eba28cd07d73e6480d57871a9ef750be0a270b70081" and panel["version"]==version
     assert len(lines)==5*panel["panels"]==panel["strict_replays"]==panel["conditions"]
     assert len({(x["model"],x["panel"],x["rule"]) for x in lines})==len(lines)
     assert sum(x["available"]=="True" for x in lines)==panel["available"]
@@ -294,7 +296,7 @@ def make(study,results,raw,out):
     assert all(r["status"]=="PASS" and r["version"]==version and r["fingerprint"]==sy["fingerprint"] and
         all(r[k]=="0" for k in ("skipped","failed","errors")) for r in installs)
     # Historical runs were measured on the original distributions. Check both
-    # archive identifiers, the unmodified evidence table and the common runtime.
+    # archive identifiers, the unmodified evidence table and both source identities.
     assert sha(e/"installs.csv")=="6a193a255e584a5a19bb8c9b40a8a305c616024359228ce3a2b1111e96468677"
     assert len(installs)==24
     assert {x["archive_sha256"] for x in installs if x["kind"]=="wheel"}=={"b4a4bb27becd04207783cb3444db0b10bde4993a6dd36938c541396f754a1c77"}
@@ -303,7 +305,21 @@ def make(study,results,raw,out):
         inputs=sorted((n,hashlib.sha256(local_archive.read(n)).hexdigest()) for n in local_archive.namelist()
                       if n.startswith("scorepolicyaudit/") and (n.endswith(".py") or
                       (n.startswith("scorepolicyaudit/schemas/") and n.endswith(".json"))))
-    assert hashlib.sha256(json.dumps(inputs,separators=(",",":")).encode()).hexdigest()==sy["fingerprint"]=="176ff062335a319d5d36bca1d46e1dbe4020dad95c204e2730e736875553ab10"
+        notice=b'# SPDX-FileCopyrightText: 2026 Dayoung Ryu\n# SPDX-License-Identifier: MIT\n'
+        prior=[]
+        for n, _ in inputs:
+            data=local_archive.read(n)
+            if n.endswith(".py"):
+                assert data.startswith(notice)
+                data=data[len(notice):]
+            prior.append((n,hashlib.sha256(data).hexdigest()))
+    # Header removal verifies the historical relation in memory only.
+    # Saved runs still require their own unmodified, strict source fingerprint.
+    def identity(items):
+        return hashlib.sha256(json.dumps(items,separators=(",",":")).encode()).hexdigest()
+    assert len(inputs)==30 and sum(n.endswith(".py") for n,_ in inputs)==20
+    assert identity(inputs)==panel["build"]
+    assert identity(prior)==sy["fingerprint"]=="176ff062335a319d5d36bca1d46e1dbe4020dad95c204e2730e736875553ab10"
     systems=[]
     for name in ("Windows","Ubuntu","macOS"):
         line=[name]
@@ -338,7 +354,7 @@ def make(study,results,raw,out):
     outputs={"models":"figure2.csv","pooled":"pooled.csv","ordinal":"ordinal_both.csv","costs":"benchmarks/measured/cells.csv",
              "memory":"benchmarks/measured/cells.csv","platforms":"evidence/installs.csv","features":"evidence/features.csv",
              "methods":"evidence/methods.csv","figure_data":"See extensions/display.py and the revised numbers.json for the final manifest."}
-    record=dict(product=sy["product"],version=sy["version"],source_fingerprint=sy["fingerprint"],
+    record=dict(product=sy["product"],version=sy["version"],source_fingerprint=panel["build"],
         values=macros,source=source,sha256=checks,commands=commands,outputs=outputs,working_directory="ScorePolicyAudit_1.0.0_Study",
         limitations="Archived observations in the measurement, interface and installation tables are distinguished from new runs in docs/reproduce.md.")
     for name,obj in [("numbers",record),("plots",fig)]:

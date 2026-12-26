@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Check the challenge set independently of all three detectors."""
 import collections,sys,json,hashlib
 from pathlib import Path

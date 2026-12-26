@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Reconstruct the two-model comparison from an existing public deposit.
 
 Run with the local development package installed. Only aggregate counts leave

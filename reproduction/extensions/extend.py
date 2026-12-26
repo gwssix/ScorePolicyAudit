@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Run six additional analyses and check their evidence. Use -I -B.
 Run from the extracted study directory. Output folders must be new.
 """

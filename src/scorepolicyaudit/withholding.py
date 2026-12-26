@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Fixed integer budgets and exact-priority ties, without label access."""
 from collections import Counter
 from bisect import bisect_left, bisect_right

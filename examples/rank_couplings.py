@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Compare a shared queue with fresh random ranks using five synthetic rows."""
 from decimal import Decimal
 from pathlib import Path

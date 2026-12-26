@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Blinded checks of deterministic synthetic inputs. No participant data.
 """
 import hashlib,itertools,sys,time

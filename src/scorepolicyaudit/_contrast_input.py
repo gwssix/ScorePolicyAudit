@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dayoung Ryu
+# SPDX-License-Identifier: MIT
 """Validate evaluated runs for saved comparisons and rule contrasts.
 
 Saved runs are reconstructed from their own full rows. The original input bytes and
