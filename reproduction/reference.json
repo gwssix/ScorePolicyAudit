@@ -10,10 +10,10 @@
     "scorepolicyaudit-1.0.0-py3-none-any.whl": "d8f31e03e1c2cdd5c9187eff91739358791e922f65abc705ab343a5044feea5d",
     "ScorePolicyAudit-1.0.0-source.zip": "59fac6c98e442f06fe5a8ffb810c6f21f791428311927c7c8687e357df21cf12",
     "scorepolicyaudit-1.0.0.tar.gz": "023233ba9b51c0f82e8a063f42f901e76e351d879c8bd31f2fb70cae9b782633",
-    "ScorePolicyAudit_1.0.0_Article_Analysis_v21-r1.zip": "7ad0ee9115a534d95b1dd2897b6e7a4cbf97b2470e643519ac6d65feb90fea61",
+    "ScorePolicyAudit_1.0.0_Article_Analysis_v21-r1.zip": "96a42dfd30fd2083fb3cc6d6e2630d63a9c3015b764d4b6d206fcfa80e75b459",
     "ScorePolicyAudit_1.0.0_Reference_v21-r1.zip": "fbd7b08e6ecef4c911ec09e4f0005a811cf3dfb2ae1490cc99c95f8403783dc0",
     "ScorePolicyAudit_1.0.0_Study.zip": "dc7c923e08083071358c8615732dd02c9bea0b9684adc66a4c04289c8040f1b8",
-    "SHA256SUMS.txt": "447413f6533281d8dca20b51560c22475e7f2575548d5fa5524541f0a6ff8dd3"
+    "SHA256SUMS.txt": "655b651799f5722a94c12bf3eff61dbe490659cdf91701be88ddaec702fd11ba"
   },
   "source": {
     ".gitattributes": "474c4e67173978d3c39799fd2e1f48a611fb8dc23d2b9d74f73c88dae5e98dde",
@@ -132,7 +132,7 @@
     "extensions/artwork.py": "d7eabeb478890d4700c520cd52b5f2f23f937735aee684e5298aaec5a5f2de24",
     "extensions/display.py": "23d5e1b9e9ea976b68972044f247cc715cfc4e86f851901927c2d018d55a5af8",
     "extensions/distribution.py": "d87afb0840725b6a70d8b4aeb3d60a55f0874eaa772b3cc56ec78e4d1c67234b",
-    "extensions/expected.json": "5af7d66b60a258137ad843e1e22cdc7a16d10bffee6f6c071be0abf58dbbca06",
+    "extensions/expected.json": "a79ce5c146d7f1b216a07765f3f60b9d61e062e1adbe79e64c6897bdff78c952",
     "extensions/extend.py": "511190e87a5721796c6e2d94677e442a1be1a17274726d0fadac43f353f93dcc",
     "extensions/faults.py": "987f0e4c6a083af3217045ac640754419e4613ca1c0515dd409802100cf64485",
     "extensions/fixtures.py": "0e34ead7ae44f815fc69e674c447e1de216cdda67fc6217ba455770fb67c3682",
@@ -292,7 +292,7 @@
     "figures/Figure_S1.pdf": "42271862f3cda2d0888dc91ca37a841b79965976701588f46a94f2f8a08365c0",
     "figures/Figure_S2.pdf": "7460b6080c6ae2d554ad9113f665e639058ea39187a53b74733e43e11a164da6",
     "figures/Figure_S3.pdf": "acc00b4bc9d600089d690f5a7bd9f381083778b5f1bf3ef95ef91adc91d2ec11",
-    "numbers.json": "4088f5b957ebf89c57b7600d9363c1ba4b3a4eaadf43be59e73428ddeb5746d0",
+    "numbers.json": "7fd86a77a4fb575efe34b5d15273d432627208702d1fe3249070801ddf81c459",
     "numbers.tex": "0984169a24beca1ddda2b2924164d70deacb6cb681e69fe004190e0bfdb61e53",
     "plots.json": "8b162cec3497ec24c838b5245bae445c1362e22b4db560605c23cf696f2f7f2a",
     "tables/additions.tex": "ee7a5adc639033605668063e84564bd1df9465ec3f9f39088fce5d957c7f567e",
