@@ -1,0 +1,228 @@
+name: Cross-system transfer of synthetic ScorePolicyAudit records
+"on":
+  push:
+    branches: ["check/release-1.0.0-9-23"]
+    paths: [".github/workflows/cross-handover.yml"]
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONNOUSERSITE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+jobs:
+  seedWindows:
+    name: Send synthetic records from Windows
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Build the transfer in an isolated process
+        run: python -I -B -X utf8 reproduction/cross_handover.py send archives/scorepolicyaudit-1.0.0-py3-none-any.whl payload.zip
+      - name: Record payload digest
+        id: check
+        shell: bash
+        run: |
+          python -I -B -c "import hashlib,pathlib; print('sha256='+hashlib.sha256(pathlib.Path('payload.zip').read_bytes()).hexdigest())" >> "$GITHUB_OUTPUT"
+      - name: Transfer the synthetic package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: payload.zip
+          name: send-Windows-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+  seedLinux:
+    name: Send synthetic records from Linux
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Build the transfer in an isolated process
+        run: python -I -B -X utf8 reproduction/cross_handover.py send archives/scorepolicyaudit-1.0.0-py3-none-any.whl payload.zip
+      - name: Record payload digest
+        id: check
+        shell: bash
+        run: |
+          python -I -B -c "import hashlib,pathlib; print('sha256='+hashlib.sha256(pathlib.Path('payload.zip').read_bytes()).hexdigest())" >> "$GITHUB_OUTPUT"
+      - name: Transfer the synthetic package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: payload.zip
+          name: send-Linux-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+  seedDarwin:
+    name: Send synthetic records from Darwin
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Build the transfer in an isolated process
+        run: python -I -B -X utf8 reproduction/cross_handover.py send archives/scorepolicyaudit-1.0.0-py3-none-any.whl payload.zip
+      - name: Record payload digest
+        id: check
+        shell: bash
+        run: |
+          python -I -B -c "import hashlib,pathlib; print('sha256='+hashlib.sha256(pathlib.Path('payload.zip').read_bytes()).hexdigest())" >> "$GITHUB_OUTPUT"
+      - name: Transfer the synthetic package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: payload.zip
+          name: send-Darwin-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+  receiveWindows:
+    if: success() && github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    name: Receive on Windows
+    needs: [seedLinux, seedDarwin]
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Download from Linux
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Linux-${{ github.run_attempt }}
+          path: in-Linux
+      - name: Verify Linux to Windows
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Linux/payload.zip --sender Linux --sha256 ${{ needs.seedLinux.outputs.digest }} --output reports/Linux-to-Windows
+      - name: Download from Darwin
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Darwin-${{ github.run_attempt }}
+          path: in-Darwin
+      - name: Verify Darwin to Windows
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Darwin/payload.zip --sender Darwin --sha256 ${{ needs.seedDarwin.outputs.digest }} --output reports/Darwin-to-Windows
+      - name: Keep only the aggregate reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: reports/
+          name: results-Windows-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+  receiveLinux:
+    if: success() && github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    name: Receive on Linux
+    needs: [seedWindows, seedDarwin]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Download from Windows
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Windows-${{ github.run_attempt }}
+          path: in-Windows
+      - name: Verify Windows to Linux
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Windows/payload.zip --sender Windows --sha256 ${{ needs.seedWindows.outputs.digest }} --output reports/Windows-to-Linux
+      - name: Download from Darwin
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Darwin-${{ github.run_attempt }}
+          path: in-Darwin
+      - name: Verify Darwin to Linux
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Darwin/payload.zip --sender Darwin --sha256 ${{ needs.seedDarwin.outputs.digest }} --output reports/Darwin-to-Linux
+      - name: Keep only the aggregate reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: reports/
+          name: results-Linux-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+  receiveDarwin:
+    if: success() && github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    name: Receive on Darwin
+    needs: [seedWindows, seedLinux]
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the existing wheel only
+        run: python -I -B -m pip --isolated install --no-index --no-deps --disable-pip-version-check archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+      - name: Download from Windows
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Windows-${{ github.run_attempt }}
+          path: in-Windows
+      - name: Verify Windows to Darwin
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Windows/payload.zip --sender Windows --sha256 ${{ needs.seedWindows.outputs.digest }} --output reports/Windows-to-Darwin
+      - name: Download from Linux
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: send-Linux-${{ github.run_attempt }}
+          path: in-Linux
+      - name: Verify Linux to Darwin
+        run: python -I -B -X utf8 reproduction/cross_handover.py receive archives/scorepolicyaudit-1.0.0-py3-none-any.whl in-Linux/payload.zip --sender Linux --sha256 ${{ needs.seedLinux.outputs.digest }} --output reports/Linux-to-Darwin
+      - name: Keep only the aggregate reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          path: reports/
+          name: results-Darwin-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
