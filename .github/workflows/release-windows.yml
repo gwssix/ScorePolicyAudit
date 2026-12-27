@@ -1,0 +1,48 @@
+name: Verify ScorePolicyAudit v1.0.0 release on Windows
+"on":
+  push:
+    branches: ["check/release-1.0.0-9-23"]
+    paths: [".github/workflows/release-windows.yml"]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    name: Windows 2025 / CPython 3.11.9 / release
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONNOUSERSITE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Check out the exact release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 47e790c0546c2797d30c3f0bb3fe5898eff53134
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Verify the checkout and create an isolated environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne '47e790c0546c2797d30c3f0bb3fe5898eff53134') { throw 'Unexpected commit' }
+          $environment = Join-Path $env:RUNNER_TEMP 'spa-env'
+          python -I -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = Join-Path $environment 'Scripts\python.exe'
+          & $py -I -m pip --isolated install --only-binary=:all: --require-hashes --no-cache-dir --disable-pip-version-check -r reproduction/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -I -m pip --isolated check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fetch the public release and verify both distributions and all six analyses
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = Join-Path $env:RUNNER_TEMP 'spa-env\Scripts\python.exe'
+          & $py -I -B -X utf8 reproduction/verify_release.py --source release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
