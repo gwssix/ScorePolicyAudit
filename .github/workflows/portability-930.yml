@@ -1,0 +1,119 @@
+name: Reproduce the frozen public release and audit transfers
+"on":
+  push:
+    branches: ["check/cross-platform-9-30"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: ${{ matrix.os }} / release and independent checks
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONNOUSERSITE: "1"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      NUMEXPR_MAX_THREADS: "1"
+      VECLIB_MAXIMUM_THREADS: "1"
+      DVC_NO_ANALYTICS: "true"
+      DVC_NO_CHECK_UPDATE: "true"
+      DO_NOT_TRACK: "1"
+      HF_HUB_OFFLINE: "1"
+      TZ: "UTC"
+    steps:
+      - name: Read verification code without saving credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+      - name: Install the locked evaluation environment
+        id: core
+        run: |
+          set -euo pipefail
+          python -I -m venv "$RUNNER_TEMP/core"
+          py="$RUNNER_TEMP/core/bin/python"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
+            --only-binary=:all: --require-hashes -r reproduction/requirements.txt
+          "$py" -I -m pip --isolated check
+      - name: Verify the unchanged GitHub Release and its public inputs
+        timeout-minutes: 25
+        run: |
+          "$RUNNER_TEMP/core/bin/python" -I -B -X utf8 reproduction/verify_release.py --source release
+      - name: Rebuild the public panels and verify EXP12, EXP13, EXP14 and EXP16
+        if: "!cancelled() && steps.core.outcome == 'success'"
+        timeout-minutes: 60
+        run: |
+          "$RUNNER_TEMP/core/bin/python" -I -B -X utf8 -u validation/portability/suite.py "$RUNNER_TEMP/cases"
+      - name: Select CPython 3.12.10 for the competing implementations
+        if: "!cancelled() && steps.core.outcome == 'success'"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: second
+        with:
+          python-version: "3.12.10"
+      - name: Install a second wheel copy with the numerical dependencies
+        id: base
+        if: "!cancelled() && steps.second.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          python -I -m venv "$RUNNER_TEMP/compare"
+          py="$RUNNER_TEMP/compare/bin/python"
+          "$py" -I -B validation/portability/wheels.py base > "$RUNNER_TEMP/base.txt"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
+            --only-binary=:all: --require-hashes --no-deps -q -r "$RUNNER_TEMP/base.txt"
+          "$py" -I -B -c "import hashlib,pathlib; p=pathlib.Path('archives/scorepolicyaudit-1.0.0-py3-none-any.whl'); assert hashlib.sha256(p.read_bytes()).hexdigest()=='d8f31e03e1c2cdd5c9187eff91739358791e922f65abc705ab343a5044feea5d'"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --no-index --no-deps \
+            archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+          "$py" -I -m pip --isolated check
+      - name: Install the pinned DVC and NeMo Evaluator environment
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        id: tools
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/compare/bin/python"
+          "$py" -I -B validation/portability/wheels.py all > "$RUNNER_TEMP/pins.txt"
+          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --quiet \
+            --only-binary=:all: --require-hashes --no-deps -r "$RUNNER_TEMP/pins.txt"
+          "$py" -I -m pip --isolated check
+      - name: EXP15 six implementations with native DVC
+        if: "!cancelled() && steps.tools.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" transfer
+      - name: EXP15 NeMo command controls
+        if: "!cancelled() && steps.tools.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" cli
+      - name: R2 compare the public source tasks
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r2
+      - name: R3 isolated receivers for the public and synthetic tasks
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r3
+      - name: R4 deterministic workload and recovery checks
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r4
+      - name: R1 verify all synthetic pairs and state changes
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r1
