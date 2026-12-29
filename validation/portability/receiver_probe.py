@@ -23,8 +23,21 @@ def label(p):
     return 'unclassified'
 
 def child(location,arm):
+    from receiver_start import initialize
+    count=initialize()
+    print('PROBE930 '+json.dumps(dict(arm=arm,os_reads=count)),flush=True)
     sys.path.insert(0,str(location/'compare/code'))
     import r3_receiver as rx
+    if arm=='boundary':
+        hits,external=rx.monitor(location/'bridge')
+        try:
+            with (location/'synthetic-forbidden-marker').open('rb'):
+                raise AssertionError('unexpected study open')
+        except RuntimeError as exc:
+            assert str(exc)=='unexpected study access' and len(external)==1
+            print('PROBE930 '+json.dumps(dict(blocked_marker=True)),flush=True)
+            return
+        raise AssertionError('missing rejection')
     seen=set()
     def summary(event,args):
         if event!='open' or not args or not isinstance(args[0],(str,bytes,os.PathLike)):return
@@ -58,6 +71,16 @@ def check(location):
     for key,val in EXPECTED['origin'].items():assert sha(location/'bridge'/key)==val
     index=rr.db.data(rr.db.ROOT/'checks/r3_plan.json')['indices'][0]
     seq,slots,_=r1_check.key(r1_check.seedmap(rr.db.data(rr.db.ROOT/'checks/r1_plan.json'))[32,index],32)
+    assert os.environ['TZ']=='UTC'
+    assert Path(tempfile.gettempdir()).resolve()==Path(tempfile.gettempdir())
+    # Only a synthetic test marker. Attempting to read it must still fail.
+    marker=location/'synthetic-forbidden-marker'
+    with marker.open('xb')as f:f.write(b'SYNTHETIC CONTROL')
+    with tempfile.TemporaryDirectory()as t:
+        trial=subprocess.run([sys.executable,'-I','-B','-X','utf8',str(Path(__file__).resolve()),location,'boundary'],
+                             cwd=t,check=True,timeout=90,capture_output=True)
+        assert json.loads(trial.stdout.decode('utf8').splitlines()[-1][9:])=={'blocked_marker':True}
+        print('PROBE930 '+json.dumps(dict(blocked_marker=True,canonical_temp=True)),flush=True)
     failed=0
     for arm in ('B2','B6'):
         with tempfile.TemporaryDirectory(prefix='tx') as dst:

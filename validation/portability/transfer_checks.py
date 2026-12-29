@@ -43,7 +43,25 @@ def r1(root,out,sample):
         if idx%10==0:receipt('R1-progress',batches=idx,cases=checked)
     if not sample:assert checked==20565 and idx==60
     receipt('R1',status='sample'if sample else 'passed',cases=checked,batches=idx)
+def portable_command(root):
+    # The original sender, receiver, graders and reference files remain byte-for-byte intact.
+    source=root/'compare/code/r3_run.py'
+    target=source.with_name('r3_launch.py')
+    assert sha(source)==CONFIG['requests/checks/source_pins.json']['r3_run.py']
+    assert sha(root/'receiver_start.py')==sha(Path(__file__).resolve().with_name('receiver_start.py'))
+    code=source.read_bytes()
+    key=b"str(HERE/'r3_receiver.py'),arm,kind,str(origin)"
+    run=b"str(HERE.parents[1]/'receiver_start.py'),"+key
+    returned=b"stamp=json.loads(out.stdout)"
+    ready=b"assert out.stderr.startswith(b'UTC930 ready\\n');"+returned
+    assert code.count(key)==code.count(returned)==1 and not target.exists()
+    launch=code.replace(key,run).replace(returned,ready)
+    assert launch.replace(run,key).replace(ready,returned)==code
+    with target.open('xb')as f:f.write(launch)
+    return target
+
 def transfer_public(root,out,which,sample):
+    entry=portable_command(root)if which=='r3'else root/'compare/code/r2_run.py'
     checked=0;processes=0
     ids=list(EXPECTED[which])
     if sample:
@@ -51,7 +69,7 @@ def transfer_public(root,out,which,sample):
     for did in ids:
         if did.isdecimal() and not (root/'external/local/panels'/(did+'.csv')).exists():continue
         dest=out/(did+'.json')
-        sub(root/'compare/code'/(which+'_run.py'),root/'external',root/'bridge',did,1,dest)
+        sub(entry,root/'external',root/'bridge',did,1,dest)
         assert sha(dest)==EXPECTED[which][did]
         if which=='r3':
             logs=load(dest.with_suffix('.log'))
