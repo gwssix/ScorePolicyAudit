@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        os: [ubuntu-24.04, macos-26]
+        os: [ubuntu-24.04, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -51,8 +51,16 @@ jobs:
           set -euo pipefail
           python -I -m venv "$RUNNER_TEMP/core"
           py="$RUNNER_TEMP/core/bin/python"
+          req=reproduction/requirements.txt
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            req="$RUNNER_TEMP/intel-core.txt"
+            "$py" -I -B validation/portability/apple_x64.py core > "$req"
+          fi
           "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
-            --only-binary=:all: --require-hashes -r reproduction/requirements.txt
+            --only-binary=:all: --require-hashes -r "$req"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            "$py" -I -B validation/portability/apple_x64.py core-check
+          fi
           "$py" -I -m pip --isolated check
       - name: Verify the unchanged GitHub Release and its public inputs
         timeout-minutes: 25
@@ -76,7 +84,11 @@ jobs:
           set -euo pipefail
           python -I -m venv "$RUNNER_TEMP/compare"
           py="$RUNNER_TEMP/compare/bin/python"
-          "$py" -I -B validation/portability/wheels.py base > "$RUNNER_TEMP/base.txt"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            "$py" -I -B validation/portability/apple_x64.py base > "$RUNNER_TEMP/base.txt"
+          else
+            "$py" -I -B validation/portability/wheels.py base > "$RUNNER_TEMP/base.txt"
+          fi
           "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
             --only-binary=:all: --require-hashes --no-deps -q -r "$RUNNER_TEMP/base.txt"
           "$py" -I -B -c "import hashlib,pathlib; p=pathlib.Path('archives/scorepolicyaudit-1.0.0-py3-none-any.whl'); assert hashlib.sha256(p.read_bytes()).hexdigest()=='d8f31e03e1c2cdd5c9187eff91739358791e922f65abc705ab343a5044feea5d'"
@@ -89,10 +101,42 @@ jobs:
         run: |
           set -euo pipefail
           py="$RUNNER_TEMP/compare/bin/python"
-          "$py" -I -B validation/portability/wheels.py all > "$RUNNER_TEMP/pins.txt"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            # Same package version. This release supplies a source archive but no Intel macOS wheel.
+            helper=validation/portability/apple_x64.py
+            "$py" -I -B "$helper" packages > "$RUNNER_TEMP/pins.txt"
+            "$py" -I -B "$helper" source > "$RUNNER_TEMP/intel-source.txt"
+            "$py" -I -B "$helper" build > "$RUNNER_TEMP/intel-build.txt"
+            python -I -m venv "$RUNNER_TEMP/builder"
+            builder="$RUNNER_TEMP/builder/bin/python"
+            "$builder" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
+              --no-deps --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/intel-build.txt"
+            "$builder" -I -m pip --isolated check
+            (
+              export PATH="$RUNNER_TEMP/builder/bin:$PATH" HOMEBREW_NO_AUTO_UPDATE=1
+              export OPENSSL_DIR="$(brew --prefix openssl@3)" OPENSSL_NO_VENDOR=1
+              test -r "$OPENSSL_DIR/include/openssl/opensslv.h"
+              export CARGO_BUILD_JOBS=2 CARGO_NET_RETRY=2 MACOSX_DEPLOYMENT_TARGET=15.0
+              rustc --version
+              "$OPENSSL_DIR/bin/openssl" version
+              "$builder" -I -m pip --isolated wheel --disable-pip-version-check --no-cache-dir \
+                --no-build-isolation --no-deps --no-binary=:all: --require-hashes \
+                --wheel-dir "$RUNNER_TEMP/intel-wheel" -r "$RUNNER_TEMP/intel-source.txt"
+            )
+            built=("$RUNNER_TEMP"/intel-wheel/cryptography-51.0.1-*.whl)
+            test 1 -eq "${#built[@]}"
+            test -f "$built"
+            "$py" -I -B -c 'from pathlib import Path; import sys,hashlib; a=Path(sys.argv[1]); assert a.name.endswith("x86_64.whl"); print("INTEL930 built",hashlib.file_digest(a.open("rb"),"sha256").hexdigest())' "$built"
+            "$py" -I -m pip --isolated install --disable-pip-version-check --no-index --no-cache-dir --no-deps "$built"
+          else
+            "$py" -I -B validation/portability/wheels.py all > "$RUNNER_TEMP/pins.txt"
+          fi
           "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --quiet \
             --only-binary=:all: --require-hashes --no-deps -r "$RUNNER_TEMP/pins.txt"
           "$py" -I -m pip --isolated check
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            "$py" -I -B validation/portability/apple_x64.py tools-check
+          fi
       - name: R3 isolated receivers for the public and synthetic tasks
         if: "!cancelled() && steps.base.outcome == 'success'"
         run: |
