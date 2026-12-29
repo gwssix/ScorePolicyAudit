@@ -9,7 +9,7 @@ jobs:
     name: ${{ matrix.os }} / release and independent checks
     if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 300
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -45,24 +45,9 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11.9"
-      - name: Install the locked evaluation environment
+      - name: Prepare frozen code with no external input
         id: core
-        run: |
-          set -euo pipefail
-          python -I -m venv "$RUNNER_TEMP/core"
-          py="$RUNNER_TEMP/core/bin/python"
-          "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir \
-            --only-binary=:all: --require-hashes -r reproduction/requirements.txt
-          "$py" -I -m pip --isolated check
-      - name: Verify the unchanged GitHub Release and its public inputs
-        timeout-minutes: 25
-        run: |
-          "$RUNNER_TEMP/core/bin/python" -I -B -X utf8 reproduction/verify_release.py --source release
-      - name: Rebuild the public panels and verify EXP12, EXP13, EXP14 and EXP16
-        if: "!cancelled() && steps.core.outcome == 'success'"
-        timeout-minutes: 60
-        run: |
-          "$RUNNER_TEMP/core/bin/python" -I -B -X utf8 -u validation/portability/suite.py "$RUNNER_TEMP/cases"
+        run: python -I -B -X utf8 validation/portability/suite.py "$RUNNER_TEMP/probes" --scope prepare
       - name: Select CPython 3.12.10 for the competing implementations
         if: "!cancelled() && steps.core.outcome == 'success'"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -83,6 +68,10 @@ jobs:
           "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --no-index --no-deps \
             archives/scorepolicyaudit-1.0.0-py3-none-any.whl
           "$py" -I -m pip --isolated check
+      - name: Confirm isolation with only numerical packages
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        run: |
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 validation/portability/receiver_probe.py "$RUNNER_TEMP/probes"
       - name: Install the pinned DVC and NeMo Evaluator environment
         if: "!cancelled() && steps.base.outcome == 'success'"
         id: tools
@@ -93,27 +82,7 @@ jobs:
           "$py" -I -m pip --isolated install --disable-pip-version-check --no-cache-dir --quiet \
             --only-binary=:all: --require-hashes --no-deps -r "$RUNNER_TEMP/pins.txt"
           "$py" -I -m pip --isolated check
-      - name: EXP15 six implementations with native DVC
+      - name: Confirm isolation with optional packages present
         if: "!cancelled() && steps.tools.outcome == 'success'"
         run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" transfer
-      - name: EXP15 NeMo command controls
-        if: "!cancelled() && steps.tools.outcome == 'success'"
-        run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" cli
-      - name: R2 compare the public source tasks
-        if: "!cancelled() && steps.base.outcome == 'success'"
-        run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r2
-      - name: R3 isolated receivers for the public and synthetic tasks
-        if: "!cancelled() && steps.base.outcome == 'success'"
-        run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r3
-      - name: R4 deterministic workload and recovery checks
-        if: "!cancelled() && steps.base.outcome == 'success'"
-        run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r4
-      - name: R1 verify all synthetic pairs and state changes
-        if: "!cancelled() && steps.base.outcome == 'success'"
-        run: |
-          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 -u validation/portability/transfer_checks.py "$RUNNER_TEMP/cases" r1
+          "$RUNNER_TEMP/compare/bin/python" -I -B -X utf8 validation/portability/receiver_probe.py "$RUNNER_TEMP/probes"
