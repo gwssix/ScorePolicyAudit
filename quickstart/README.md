@@ -2,7 +2,19 @@
 
 **[한국어 안내 / Start here](START_HERE.html)** · [Original software](https://github.com/gwssix/ScorePolicyAudit/tree/47e790c0546c2797d30c3f0bb3fe5898eff53134) · [v1.0.0 release](https://github.com/gwssix/ScorePolicyAudit/releases/tag/v1.0.0)
 
-This companion uses the unchanged release wheel and two synthetic examples. It adds a guided run, a local bilingual report and verification of saved results. The public v1.0.0 release does not contain this companion. The validation checkout uses the same wheel from the repository's `archives/` directory. For intact license terms see LICENSE.txt in the bundle or the repository root.
+QuickStart is an optional download for ScorePolicyAudit 1.0.0. It runs the original release wheel on synthetic data, saves a bilingual local report and replays the saved records. The wheel, tagged source code and research archives are unchanged. The validation checkout uses the same wheel in the repository's `archives/` directory. See LICENSE.txt in the ZIP or at the repository root.
+
+## Choose the correct download
+
+Under **Assets** on the [release page](https://github.com/gwssix/ScorePolicyAudit/releases/tag/v1.0.0), choose **ScorePolicyAudit_1.0.0_QuickStart.zip**. The automatically generated source archives use the original tag and omit this later companion. Download the adjacent **ScorePolicyAudit_1.0.0_QuickStart.zip.sha256** to check the ZIP. The original SHA256SUMS.txt still covers the six original artifacts.
+
+Run one of the following in your download directory before extracting. On Windows compare the displayed hexadecimal digest with the first field in the companion checksum file. On macOS and Linux look for `OK`. If the values differ, stop and get a clean copy from the release page.
+
+| System | Check the ZIP |
+|---|---|
+| Windows PowerShell | `Get-FileHash .\ScorePolicyAudit_1.0.0_QuickStart.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 -c ScorePolicyAudit_1.0.0_QuickStart.zip.sha256` |
+| Linux | `sha256sum -c ScorePolicyAudit_1.0.0_QuickStart.zip.sha256` |
 
 ## 1. Run the four-row example
 

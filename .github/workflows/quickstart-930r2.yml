@@ -1,0 +1,115 @@
+name: Verify QuickStart for ScorePolicyAudit 1.0.0
+"on":
+  push:
+    branches: ["check/quickstart-9-30r2"]
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUTF8: "1"
+  PYTHONNOUSERSITE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  ZIP: "ScorePolicyAudit_1.0.0_QuickStart.zip"
+  EXPECT_ZIP: "0f03622dc36f6fa4a1959c50e733562a03c073d746e8a9700e5c48f3a2401faa"
+  EXPECT_HTML: "9100645d6ed35025f7176ad1896d3c59af258a17f51893e46fe16a09aef2ddb4"
+  EXPECT_CSV: "e0e425f077155eddf3f9cac810dac039a30a54c03d0fe4c3f74572fa07cdc827"
+jobs:
+  apple:
+    name: macos-15 / Apple Silicon / arm64
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out without persistent credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: "arm64"
+      - name: Check the runner, operating system and Python architecture
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = "ARM64"
+          test "$(uname -m)" = "arm64"
+          python -I -B -S -c 'import sys, platform; assert sys.version_info[:3]==(3,11,9) and platform.machine()=="arm64" and platform.system()=="Darwin"'
+          echo "NATIVE_CHECK $RUNNER_OS $RUNNER_ARCH $(uname -m) $(python -I -S -c 'import platform; print(platform.machine())')"
+          echo "PIP_NO_INDEX=1" >> "$GITHUB_ENV"
+      - name: Install the original release offline and check 197 tests and 40 installation cases
+        run: python -I -B -S -X utf8 validation/quickstart/original.py
+      - name: Build the 15-file ZIP and check its SHA-256
+        run: |
+          python -I -B -S -X utf8 validation/quickstart/bundle.py "$RUNNER_TEMP/kit" --expect "$EXPECT_ZIP"
+          cd "$RUNNER_TEMP/kit"
+          printf '%s  %s\n' "$EXPECT_ZIP" "$ZIP" > "$ZIP.sha256"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            shasum -a 256 -c "$ZIP.sha256"
+          else
+            sha256sum -c "$ZIP.sha256"
+          fi
+      - name: Check 28 demo and recovery cases and match HTML and CSV to the baseline
+        run: |
+          python -I -B -S -X utf8 validation/quickstart/accept.py \
+            "$RUNNER_TEMP/kit/$ZIP" "$EXPECT_ZIP" demo --files "$EXPECT_CSV" "$EXPECT_HTML"
+      - name: Check 32 paired-input cases
+        run: python -I -B -S -X utf8 validation/quickstart/accept.py "$RUNNER_TEMP/kit/$ZIP" "$EXPECT_ZIP" pair
+      - name: Confirm tracked files remain unchanged
+        run: git diff --exit-code HEAD
+  regression:
+    needs: apple
+    name: ${{ matrix.os }} / x64
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15-intel]
+    if: github.repository == 'gwssix/ScorePolicyAudit' && github.event.repository.private == false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out without persistent credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select CPython 3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: "x64"
+      - name: Check the runner, operating system and Python architecture
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = "X64"
+          test "$(uname -m)" = "x86_64"
+          python -I -B -S -c 'import sys, platform; assert sys.version_info[:3]==(3,11,9) and platform.machine()=="x86_64" and platform.system() in ("Linux","Darwin")'
+          echo "NATIVE_CHECK $RUNNER_OS $RUNNER_ARCH $(uname -m) $(python -I -S -c 'import platform; print(platform.machine())')"
+          echo "PIP_NO_INDEX=1" >> "$GITHUB_ENV"
+      - name: Install the original release offline and check 197 tests and 40 installation cases
+        run: python -I -B -S -X utf8 validation/quickstart/original.py
+      - name: Build the 15-file ZIP and check its SHA-256
+        run: |
+          python -I -B -S -X utf8 validation/quickstart/bundle.py "$RUNNER_TEMP/kit" --expect "$EXPECT_ZIP"
+          cd "$RUNNER_TEMP/kit"
+          printf '%s  %s\n' "$EXPECT_ZIP" "$ZIP" > "$ZIP.sha256"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            shasum -a 256 -c "$ZIP.sha256"
+          else
+            sha256sum -c "$ZIP.sha256"
+          fi
+      - name: Check 28 demo and recovery cases and match HTML and CSV to the baseline
+        run: |
+          python -I -B -S -X utf8 validation/quickstart/accept.py \
+            "$RUNNER_TEMP/kit/$ZIP" "$EXPECT_ZIP" demo --files "$EXPECT_CSV" "$EXPECT_HTML"
+      - name: Check 32 paired-input cases
+        run: python -I -B -S -X utf8 validation/quickstart/accept.py "$RUNNER_TEMP/kit/$ZIP" "$EXPECT_ZIP" pair
+      - name: Confirm tracked files remain unchanged
+        run: git diff --exit-code HEAD
