@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 실행 안내 · ScorePolicyAudit 1.0.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:880px;padding:24px 22px 48px;background:#f4f7fa;
+font:16px/1.65 system-ui,"Malgun Gothic",sans-serif;color:#17334c;word-break:keep-all;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+border-bottom:2px solid #153f5e;padding:0 0 14px}
+header b{font-size:20px;letter-spacing:-.6px}small{color:#46657c}
+a{color:#175782;text-underline-offset:3px}
+h1{font-size:clamp(26px,4vw,32px);letter-spacing:-.04em;margin:26px 0 4px;line-height:1.3}
+h2{font-size:20px;color:#143c5c;margin:0 0 9px;letter-spacing:-.02em}
+p{margin:6px 0 9px}
+section,details{padding:20px 24px;margin-top:16px;border:1px solid #d2dfe8;border-radius:12px;background:white}
+h2 span{display:inline-block;margin-right:12px;color:#266994;font-size:15px}
+code,pre{font:15px/1.55 Consolas,monospace}
+pre{padding:13px 15px;background:#edf4f9;border-left:3px solid #265d87;white-space:pre-wrap;
+word-break:break-all;margin:6px 0 12px;user-select:all}
+summary{cursor:pointer;color:#144673;font-weight:700}
+li{margin-bottom:6px}ul{padding-left:21px}
+.caution{color:#9e3028}
+@media (max-width:500px){body{padding:15px}section,details{padding:15px}pre{font-size:14px}}
+@media print{body{padding:0;background:#fff;font-size:10pt}details,section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><b>ScorePolicyAudit <small>v1.0.0</small></b><a href="README.md" lang="en">English instructions</a></header>
+<h1>합성 예제로 첫 비교를 실행해 보자</h1>
+<p>Python 3.11 이상이 설치된 컴퓨터에서 압축을 모두 풀어 사용해. 별도로 패키지를 설치하거나 로그인할 필요가 없어. 이 도우미는 공식 v1.0.0의 설치 파일을 그대로 사용해.</p>
+<section>
+<h2><span>01</span>실행 방법 하나만 고르기</h2>
+<p><b>Windows</b>에서는 이 파일 옆의 <code>START_WINDOWS.cmd</code>를 더블클릭해. 직접 명령을 입력하려면 <code>quickstart.py</code>가 보이는 폴더에서 PowerShell을 열고 아래 한 줄을 실행해.</p>
+<pre>python quickstart.py</pre>
+<p>Python 실행기를 사용한다면 <code>py -3.11 quickstart.py</code>도 가능해.</p>
+<p><b>macOS·Linux</b>에서는 같은 폴더에서 터미널을 열어 다음 명령을 실행해.</p>
+<pre>python3 quickstart.py</pre>
+</section>
+<section>
+<h2><span>02</span>결과 열기</h2>
+<p><strong>[8/8] PASS</strong>가 뜨면 <code>Open</code> 옆 경로의 <code>summary.html</code>을 브라우저에서 열어. 기본 위치는 이 폴더 안의 <code>results</code> 아래에 새로 생긴 <code>audit-</code> 폴더야. 다시 실행하면 새 폴더가 생겨.</p>
+<p>네 건 중 두 건의 판정이 달라져. 왼쪽 모형이 놓쳤던 A는 오른쪽 모형이 찾아냈고 C는 새로 놓쳤어. 그래서 위음성은 두 모형 모두 한 건이야. 아래 보류 규칙 표는 왼쪽 모형만 사용해 네 건 중 한 건을 보류한 결과야.</p>
+<p>화면의 CSV는 개별 행, JSON은 계산 근거를 보여줘. 판정이 바뀐 행은 <code>decision_changed</code>가 1이야. 저장 폴더를 재검증하려면 실행 끝에 표시되는 PowerShell 또는 Terminal 문구 다음의 명령을 통째로 복사해 실행해.</p>
+</section>
+<details>
+<summary>내 입력 형식에 맞추기 전에 합성 양식으로 한 번 더 확인하기</summary>
+<p>예제 폴더 <code>templates/left</code>와 <code>templates/right</code>에는 앞자리 0이 붙은 ID 6개가 있어. 점수표의 순서를 바꿔도 같은 ID끼리 대응되고, 네 건의 판정이 바뀌어. macOS·Linux에서는 맨 앞의 python을 python3로 바꿔.</p>
+<pre>python quickstart.py --pair templates/left templates/right --cutoff 0.50 --reason "Fixed synthetic comparison" --allow model scores --output "template results"</pre>
+<ul>
+<li>사용할 때는 두 입력 폴더를 저장소 밖의 비공개 위치로 복사해. <code>scores.csv</code>에는 고유한 문자열 ID와 점수, 필요하면 그룹을 담아. <code>labels.csv</code>에는 같은 ID와 정답 0 또는 1을 넣어. 앞자리 0이 사라지지 않게 조심해.</li>
+<li><code>metadata.json</code>에는 각 입력의 실제 과제·모형·평가 조건을 빠짐없이 기록해. 기존 manifest.json이 있는 자료는 원래 패키지의 API로 검증해. 기존 지문을 지우거나 평가 조건을 억지로 같게 만들면 안 돼.</li>
+<li>원하는 임계값과 실제 선정 근거를 입력해. 임계값과 같으면 양성이야. 점수만 바뀌면 <code>--allow scores</code>를 사용해. 모형도 바뀔 때는 <code>--allow model scores</code>를 사용해. 이 방식은 두 모형의 보류 전 결과만 비교해.</li>
+<li class="caution">입력과 결과는 동기화되지 않는 비공개 폴더에 둬. 결과 폴더 안에 입력 사본과 개별 결과가 있어. 실제 데이터와 결과를 GitHub에 올리거나 외부에 전달하지 마.</li>
+</ul>
+</details>
+<details>
+<summary>실행에 문제가 있다면</summary>
+<p><code>python quickstart.py --check</code>로 환경부터 확인해. 쓰기 권한 오류가 나면 <code>--output</code> 다음에 짧고 쓰기 가능한 폴더 경로를 따옴표로 감싸서 지정해.</p>
+<p>설치 파일이 없거나 SHA-256이 다르면 신뢰할 수 있는 ZIP을 다시 받아 전부 풀어. 비교가 중단되면 양쪽의 ID·그룹·정답과 메타데이터를 확인해. 저장한 결과가 달라졌다면 신뢰할 수 있는 원본 사본을 복구하거나 새 폴더에서 다시 실행해.</p>
+<p>재생 성공은 저장한 입력으로 같은 결과가 나왔다는 뜻이야. 정답이나 메타데이터의 사실성은 자료 관리자가 직접 확인해야 해.</p>
+</details>
+</body>
+</html>

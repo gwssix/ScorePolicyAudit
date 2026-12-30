@@ -1,0 +1,7 @@
+# Keep generated results out of this validation branch.
+results/
+template results/
+local demo results/
+audit-*/
+.engine-*/
+.working-*/

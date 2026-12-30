@@ -1,0 +1,15 @@
+{
+  "task": "example-outcome",
+  "cohort": "synthetic-pair",
+  "unit": "row",
+  "positive_definition": "example event present",
+  "window": "fixed window",
+  "split": "test",
+  "model": "second",
+  "checkpoint": "selected",
+  "fold": "0",
+  "seed": "42",
+  "scale": "probability",
+  "transform": "identity",
+  "precision": "decimal"
+}
