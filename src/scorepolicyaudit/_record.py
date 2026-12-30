@@ -22,6 +22,17 @@ _REVIEWED_BUILDS = {
 
 RECORD_SCHEMA = "record-3"
 CALCULATION_VERSION = "binary-policy-1"
+
+# Known producing sources, scoped to the exact ScorePolicyAudit contract.
+# The first two wheels have identical sources. The third adds SPDX headers.
+# See docs/RELIABILITY.md. Never infer compatibility from a version string.
+_COMPATIBLE_SOURCES = {
+    ("1.0.0", "record-3", "binary-policy-1"): frozenset({
+        "176ff062335a319d5d36bca1d46e1dbe4020dad95c204e2730e736875553ab10",
+        "93dae0d6f7fd6da3e5309eba28cd07d73e6480d57871a9ef750be0a270b70081",
+    }),
+}
+
 _BASE = frozenset({
     "schema_version", "package_version", "run_id", "output", "reference_run",
     "manifest", "manifest_sha256", "labels_sha256", "source_manifest_sha256",
@@ -158,9 +169,15 @@ def check_contract(record, *, strict_version, report, pinned=False):
         raise AuditError("source_fingerprint")
     current = source_fingerprint()
     report.update(source_fingerprint=fingerprint, current_source_fingerprint=current)
-    if not old and fingerprint == current:
-        report["source_fingerprint_status"] = "match"
-        return
+    if not old:
+        if fingerprint == current:
+            report["source_fingerprint_status"] = "match"
+            return
+        contract = (version, schema, CALCULATION_VERSION)
+        if not strict_version and fingerprint in _COMPATIBLE_SOURCES.get(contract, ()):
+            # Eligibility to read the record only. All downstream checks still run.
+            report["source_fingerprint_status"] = "compatible_build"
+            return
     if old and version == "1.2.0" and CALCULATION_VERSION == "binary-policy-1":
         if fingerprint == _ADOPTED or (pinned and fingerprint in _REVIEWED_BUILDS):
             report.update(source_fingerprint_status="reviewed_build",

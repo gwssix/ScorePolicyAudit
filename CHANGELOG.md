@@ -1,5 +1,11 @@
 # ScorePolicyAudit changes
 
+## ScorePolicyAudit 1.0.0, additional wheel build `1replay1`
+
+- Accept the two reviewed 1.0.0 writer fingerprints by default. Report a source difference separately from recalculation success. Strict mode still requires identical source bytes.
+- Supply a separate offline handoff tool for older installations. It replays the original and asks each historical writer to generate a new native record.
+- Add regression fixtures produced by all three earlier wheels. The package version, calculation rules and record format are unchanged.
+
 ## ScorePolicyAudit 1.0.0
 
 Based on the reviewed ScoreRuleDiff 1.2.0 calculation build (8-8R4).

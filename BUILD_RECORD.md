@@ -1,8 +1,12 @@
 # ScorePolicyAudit 1.0.0 build record
 
+## Additional replay reader
+
+The additional wheel with build tag `1replay1` reads records from the three historical wheels documented below. See the [compatibility table](docs/RELIABILITY.md) for the default and strict modes. This reader is separate from the archived study, its checksums and the published tag. All references to the current wheel below describe that original archived release.
+
 ## Identify the files used
 
-Three builds share version 1.0.0. To identify the one you used, record the repository commit or the SHA-256 digest of the installed file. The [checksum inventory](archives/SHA256SUMS.txt) lists the six archives used by the [study verifier](reproduction/README.md).
+Three historical builds and the additional reader share version 1.0.0. The reader wheel has SHA-256 `08be1b84e0db82a59169f5e24763f858d53bf71120655dc08fb317732f690f1b`. Its embedded description records the local build stage. The [handoff guide](compatibility/README.md) covers distribution and compatibility. To identify the one you used, record the repository commit or the SHA-256 digest of the installed file. The [checksum inventory](archives/SHA256SUMS.txt) lists the six archives used by the [study verifier](reproduction/README.md).
 
 The repository [README](README.md) and [citation file](CITATION.cff) describe this collection. The source ZIP and source distribution preserve their build-time documentation. For a byte-for-byte rebuild of the bundled installation files, start from the [source ZIP](archives/ScorePolicyAudit-1.0.0-source.zip) and follow its `CONTRIBUTING.md` instructions. The build with file-level notices used CPython 3.11.9 and setuptools 84.2.1 on Windows. Building from a later checkout can change package metadata even if the calculation code is unchanged.
 

@@ -8,22 +8,23 @@ Use saved binary scores. The package does not train models or predict what happe
 
 ## Start here
 
-This verification build keeps version 1.0.0. It includes per-file MIT notices and a corrected benchmark check for explicit Float64 requests. Keep the commit or archive digest with saved runs. The [numerical checks](reproduction/README.md#check-the-build-and-the-numerical-tests-offline) work without downloading study data.
+The **1replay1 reader build** keeps version 1.0.0. It reads runs saved by the three documented 1.0.0 wheels. Default replay records a known difference as `compatible_build` and still recomputes the results. Use `strict_version=True` to require identical sources. Keep the exact wheel, its digest and the original inputs for each run. See [replay rules](docs/RELIABILITY.md).
 
-- **Try the software.** Install the wheel below and run the four-observation example. It uses synthetic data and needs no study files.
-- **Reproduce the study.** Follow the [reproduction guide](reproduction/README.md) with `--source checkout`. The verifier reads the [six bundled archives](archives/) and checks their [SHA-256 digests](archives/SHA256SUMS.txt). The three study inputs are distributed separately.
+- **Try the software.** Install the reader wheel and run the four-observation example. It uses synthetic data and needs no study files.
+- **Reproduce the archived study.** The [reproduction guide](reproduction/README.md) and [bundled archives](archives/) in the full checkout refer to the original release. The wheel under `archives/` and the original QuickStart use the original replay code.
+- **Send a run back to an older installation.** Use the [offline handoff guide](compatibility/README.md). The recipient checks a new run written by their own build. Keep the original record and inputs.
 - **Identify the build.** See the [build record](BUILD_RECORD.md) for the software's origins, the scope of the installation checks and the differences between builds. See [CITATION.cff](CITATION.cff) for citation details.
 
 ## Try it in a fresh environment
 
-Activate a clean Python environment and run both commands from the repository root, where `archives/` and `src/` are located.
+Activate a clean Python environment. Download the `1replay1` wheel from the [v1.0.0 Release](https://github.com/gwssix/ScorePolicyAudit/releases/tag/v1.0.0) or use [the copy here](compatibility/wheels/reader/). Run these commands in the directory containing the wheel. Both builds report version 1.0.0, so an existing environment may keep its earlier installation.
 
 ```text
-python -m pip install --no-index --no-deps ./archives/scorepolicyaudit-1.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./scorepolicyaudit-1.0.0-1replay1-py3-none-any.whl
 python -m scorepolicyaudit demo
 ```
 
-If you have only the wheel, run the install command from its directory and omit `archives/` from the path. To build from source, use `python -m pip install .` in the source directory or install `./archives/scorepolicyaudit-1.0.0.tar.gz` from the repository root. Source builds require setuptools 80.9 or later.
+To install from this updated source tree, run `python -m pip install .` in its root directory. Source builds require setuptools 80.9 or later. Older readers still apply their original rules when opening runs from this build.
 
 The example below uses only the two synthetic tables in the installation. Run it from any working directory.
 

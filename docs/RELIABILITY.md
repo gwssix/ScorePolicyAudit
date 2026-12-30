@@ -17,13 +17,15 @@ print(check["status"], check["version_differs"], check["source_fingerprint_statu
 print(check["path"])
 ```
 
-For a validation-derived threshold, pass the original validation directory as `source`. Use `strict_version=True` when checking a run against the same package version. The two settings share all content checks.
+For a validation-derived threshold, pass the original validation directory as `source`. Use `strict_version=True` to require the exact same product, version and source fingerprint. The two settings share all content checks.
 
 ## What can be checked
 
 | Recorded package and shape | Default replay in this build | Strict replay in this build |
 |---|---|---|
-| ScorePolicyAudit 1.0.0, `record-3` | Require matching product, contract, version and installed code fingerprint, then recompute | Same checks |
+| ScorePolicyAudit 1.0.0, `record-3`, matching source fingerprint | Recompute and report `match` | Same checks |
+| ScorePolicyAudit 1.0.0, `record-3`, different reviewed source below | Recompute and report `compatible_build` | Reject at the record stage |
+| ScorePolicyAudit 1.0.0, any other nonmatching source | Reject | Reject |
 | ScoreRuleDiff 1.0.0 or 1.1.0 with original fields | Recompute under the reviewed `binary-policy-1` contract | Reject, even with an equal numeric version |
 | ScoreRuleDiff 1.2.0, `record-2` and the adopted 8-8R4 fingerprint | Verify the predecessor build and recalculate | Reject |
 | Two earlier reviewed builds of ScoreRuleDiff 1.2.0 | Require an independently retained record digest as described below | Reject |
@@ -32,6 +34,19 @@ For a validation-derived threshold, pass the original validation directory as `s
 Record formats without a product field have an inferred identity. Inspect `identity_inferred` and `product_differs`. The flag `version_differs` includes changes of product. `numeric_version_differs` compares version strings alone. Original ScoreRuleDiff 1.0.0 and 1.1.0 files lack a source fingerprint, reported as `legacy_unavailable`. A reviewed ScoreRuleDiff 1.2.0 build yields `reviewed_build`. These statuses describe provenance only. Inspect the entire replay result.
 
 The current fingerprint hashes a sorted list of pairs containing the path from the package parent and the SHA-256 of the file bytes. The list uses UTF-8 JSON with compact separators and forward-slash paths. It covers Python sources under `scorepolicyaudit/` and JSON resources under `scorepolicyaudit/schemas/`. Bytecode caches and distribution metadata are excluded. Even a comment or line-ending change can change this value. Keep the exact installation with your records.
+
+## Reading the three earlier 1.0.0 wheels
+
+The additional replay build recognizes two earlier source fingerprints. The original and previous public wheels used identical implementation files. The release added only two SPDX lines to each of 20 Python files. The ten schema files were identical. The reader checks the full fingerprints in [the record contract](../src/scorepolicyaudit/_record.py), with the same product, package version, schema 1, `record-3` and `binary-policy-1`. It never edits the writer's fingerprint or strips comments.
+
+| Writer wheel SHA-256 prefix | Source fingerprint prefix |
+| --- | --- |
+| `b4a4bb27becd`, `14b4f38e86fc` | `176ff062335a` |
+| `d8f31e03e1c2` | `93dae0d6f7fd` |
+
+Inspect `source_fingerprint` and `current_source_fingerprint` in the individual replay result and its `validation.json`. A compatibility status only permits the content checks to proceed. Require both `status="PASS"` and `artifacts_match=True`. A digest supplied in `reviewed_record_sha256` must match and cannot admit an unknown source.
+
+The same reader also reconstructs saved rows before a comparison. Without both original inputs the paired report still says `not_checked`. For full build details run `replay` on each side. This is a reader update. Older wheels and the original QuickStart keep their original checks. To give an older reader a native copy, use the [offline handoff tool](../compatibility/README.md) with the original inputs.
 
 ## What a pass means
 

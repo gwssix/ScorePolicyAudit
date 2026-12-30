@@ -137,11 +137,12 @@ def rebuild(temp, original, rec, policy, inputs, source):
 
 def replay(record, *, inputs, source=None, out=None, strict_version=False,
            reviewed_record_sha256=None) -> dict:
-    """Recalculate a compatible record, optionally requiring the exact package version.
+    """Recalculate a compatible record, optionally requiring the exact source.
 
-    A different version is accepted only for reviewed historical contracts.
-    An independently preserved SHA-256 of record.json can enable a reviewed
-    same-version build recalculation. Strict mode still requires a build match.
+    Default replay accepts known 1.0.0 source fingerprints under the same
+    record and calculation contract. A different source is reported as
+    compatible_build. Strict mode requires a source match. Historical product
+    exceptions and their independent record digest requirements are separate.
     A failed check identifies the stage and never updates the original run.
     """
     _check(type(strict_version) is bool, "strict_version must be a bool")

@@ -33,7 +33,7 @@ The [four-row references](../examples/expected.json) contain hand calculations. 
 | Ordering | Permutations preserve aligned results | [Permutation tests](../tests/test_permutations.py) |
 | Replay | A changed artifact fails at the appropriate stage | [Replay checks](../tests/test_replay.py) |
 | Saved paths | All three operations resolve four path forms and check the actual folder name | [Path checks](../tests/test_run_paths.py) |
-| Version compatibility | Original synthetic records, strict mode, build identity, recalculation, write failures and concurrency | [Replay compatibility](../tests/test_replay_compatibility.py) |
+| Version compatibility | Three 1.0.0 writer wheels, unknown fingerprints, strict mode, historical records, recalculation, write failures and concurrency | [Replay compatibility](../tests/test_replay_compatibility.py) |
 | Rule contrasts | Fixed orientation, status precedence, atomic writes and label handling | [Contrast tests](../tests/test_contrast.py) |
 | Input integrity | Recomputed allocations, protected fields and complete tables agree | [Negative controls](../tests/test_contrast_validation.py) |
 | Probability engines | Both rank couplings, resource preflight, exact reference cases, nonzero rare tails and saved output | [Engine checks](../tests/test_contrast_engines.py) and [worked example](../examples/rank_couplings.py) |

@@ -4,8 +4,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import chdir
 from hashlib import sha256
+from importlib.resources import files
 import json
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -23,6 +25,103 @@ def digest(data):
 def inventory(root):
     return {f.relative_to(root).as_posix(): digest(f.read_bytes())
             for f in root.rglob("*") if f.is_file()}
+
+
+class SameVersionReplay(TestCase):
+    """Unedited alpha runs made with the three historical 1.0.0 wheels."""
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.target = copytree(files(sr) / "samples" / "alpha", self.root / "inputs")
+        archive = json.loads(FIXTURES.with_name("replay_100.json").read_bytes())
+        self.assertEqual(len({item["wheel_sha256"] for item in archive}), 3)
+        self.runs = []
+        for item in archive:
+            content = item["files"]
+            self.assertEqual(set(content), {"record.json", "rows.csv", "policy.json", "metrics.csv"})
+            rec = json.loads(content["record.json"])
+            self.assertRegex(rec["run_id"], r"\Arun-[0-9a-f]{32}\Z")
+            path = self.root / rec["run_id"]
+            path.mkdir()
+            for name, text in content.items():
+                (path / name).write_bytes(text.encode("utf-8"))
+            self.runs.append(path)
+        self.previous = self.runs[1]
+
+    def test_default_recomputes_every_reviewed_build_and_preserves_identity(self):
+        for run in self.runs:
+            with self.subTest(run=run.name):
+                before = inventory(run)
+                res = sr.replay(run, inputs=self.target)
+                self.assertEqual(res["status"], "PASS", res)
+                self.assertTrue(res["artifacts_match"])
+                self.assertEqual(res["steps"]["recalculation"], "PASS")
+                self.assertEqual(res["source_fingerprint_status"], "compatible_build")
+                self.assertNotEqual(res["source_fingerprint"], res["current_source_fingerprint"])
+                self.assertEqual(res["source_fingerprint"],
+                                 json.loads((run / "record.json").read_bytes())["source_fingerprint"])
+                self.assertIs(res["version_differs"], False)
+                self.assertEqual(json.loads(Path(res.pop("path")).read_bytes()), res)
+                self.assertEqual(inventory(run), before)
+
+    def test_strict_rejects_predecessor_even_with_a_trusted_record_digest(self):
+        pin = digest((self.previous / "record.json").read_bytes())
+        result = sr.replay(self.previous, inputs=self.target, strict_version=True,
+                           reviewed_record_sha256=pin)
+        self.assertEqual((result["status"], result["reason"]), ("FAIL", "source_fingerprint"))
+        self.assertEqual(result["steps"]["target"], "NOT VERIFIED")
+        self.assertEqual(result["source_fingerprint_status"], "mismatch")
+
+    def test_one_changed_score_stops_before_recalculation(self):
+        scores = self.target / "scores.csv"
+        original = scores.read_bytes()
+        self.assertEqual(original.count(b"0.375"), 1)
+        scores.write_bytes(original.replace(b"0.375", b"0.376"))
+        result = sr.replay(self.previous, inputs=self.target)
+        self.assertEqual((result["status"], result["reason"]), ("FAIL", "target scores SHA-256"))
+        self.assertEqual(result["steps"]["target"], "FAIL")
+        self.assertEqual(result["steps"]["recalculation"], "NOT VERIFIED")
+        self.assertIsNone(result["artifacts_match"])
+
+    def test_compatibility_is_scoped_to_the_reviewed_contract(self):
+        record = self.previous / "record.json"
+        rec = json.loads(record.read_bytes())
+        for key, value in (("calculation_version", "binary-policy-2"),
+                           ("package_name", "other"), ("package_version", "1.0.1"),
+                           ("record_schema", "record-4"), ("schema_version", "2"),
+                           ("source_fingerprint", digest(b"unreviewed build"))):
+            with self.subTest(field=key):
+                data = json.dumps(rec | {key: value}).encode()
+                record.write_bytes(data)
+                result = sr.replay(record, inputs=self.target, reviewed_record_sha256=digest(data))
+                self.assertEqual((result["status"], result["reason"]), ("FAIL", key))
+                self.assertEqual(result["steps"]["record"], "FAIL")
+                self.assertIsNone(result["artifacts_match"])
+                with self.assertRaises(sr.AuditError):
+                    sr.compare(record, self.runs[0])
+
+    def test_saved_byte_check_and_recalculation_are_independent(self):
+        table = self.previous / "rows.csv"
+        table.write_bytes(table.read_bytes() + b"\n")
+        self.assertEqual(sr.replay(self.previous, inputs=self.target)["steps"]["saved_results"],
+                         "FAIL")
+        record = self.previous / "record.json"
+        rec = json.loads(record.read_bytes())
+        rec["results"][table.name] = digest(table.read_bytes())
+        record.write_bytes(json.dumps(rec).encode())
+        result = sr.replay(self.previous, inputs=self.target)
+        self.assertEqual((result["status"], result["steps"]["recalculation"]), ("FAIL", "FAIL"))
+        self.assertIsNone(result["artifacts_match"])
+
+    def test_paired_report_does_not_confuse_saved_rows_with_input_replay(self):
+        pair = (self.previous, self.runs[-1])
+        observed = sr.audit_report(*pair)
+        self.assertTrue(observed["eligibility"]["eligible"])
+        self.assertEqual(observed["replay"]["status"], "not_checked")
+        verified = sr.audit_report(*pair, replay_inputs=(self.target, self.target))
+        self.assertEqual(verified["replay"]["status"], "passed")
+        self.assertEqual(verified["movement"]["decision_changes"], 0)
 
 
 class ReplayCompatibility(TestCase):

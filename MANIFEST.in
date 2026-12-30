@@ -69,6 +69,7 @@ include support/compare_models.py
 include support/panel_reader.py
 include tests/__init__.py
 include tests/fixtures/replay.json
+include tests/fixtures/replay_100.json
 include tests/test_allocation.py
 include tests/test_audit.py
 include tests/test_compare.py
