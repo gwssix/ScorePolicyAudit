@@ -129,6 +129,16 @@ def demo_checks(kit, parent):
                              stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
         require(win.returncode == 0 and b"[8/8] PASS" in win.stdout, "Windows launcher")
         checks.append("Windows launcher")
+    else:
+        # A resolved record path must remain relative to the same canonical root.
+        alias = tests / "temporary alias"
+        target = tests / "physical directory"
+        target.mkdir()
+        alias.symlink_to(target, target_is_directory=True)
+        for var in ("TMPDIR", "TMP", "TEMP"):
+            env[var] = str(alias)
+        check("temporary directory alias", 0, "6 runs", "--verify", directory)
+        require(not list(target.iterdir()), "temporary files retained")
     return checks, {x: sha(directory / x) for x in ("changes.csv", "summary.html")}
 
 
@@ -172,7 +182,7 @@ def verify(archive, expected, mode, parent):
         cases, outputs = demo_checks(kit, parent)
     else:
         cases, outputs = check_pairs(kit, parent), {}
-    count = 32 if mode == "pair" else (28 if os.name == "nt" else 27)
+    count = 32 if mode == "pair" else 28
     require(len(cases) == count and len(set(cases)) == count, "unexpected suite count")
     return dict(platform=platform.system(), python=platform.python_version(),
                 machine=platform.machine(), kind=mode, bundle=expected, hashes=outputs,

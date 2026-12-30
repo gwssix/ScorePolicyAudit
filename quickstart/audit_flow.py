@@ -14,7 +14,9 @@ def save(path, value):
 
 class Audit:
     def __init__(self, spa, folder, sample, stop, wheel_hash):
-        self.spa, self.root, self.sample, self.stop = spa, folder, sample, stop
+        # The engine returns resolved paths. A temporary folder can use an
+        # alias (for example /var and /private/var on macOS).
+        self.spa, self.root, self.sample, self.stop = spa, folder.resolve(), sample.resolve(), stop
         self.paths = {}
         self.info = {"schema": "quickstart-1", "version": spa.__version__,
                      "mode": "demo", "records": self.paths, "wheel_sha256": wheel_hash}

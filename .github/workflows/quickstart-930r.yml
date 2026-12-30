@@ -22,10 +22,9 @@ jobs:
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONUTF8: "1"
       PYTHONNOUSERSITE: "1"
-      PIP_NO_INDEX: "1"
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
       ZIP: "ScorePolicyAudit_1.0.0_QuickStart.zip"
-      EXPECT_ZIP: "6fd2c4a631e43441774bf9f29e06e5905bb7fdd3f810c34f580455a972d0fa36"
+      EXPECT_ZIP: "bb77664ea1eb57004ad21444f2b22e797e660ee1737cea589f1c316d9e80da43"
       EXPECT_HTML: "9100645d6ed35025f7176ad1896d3c59af258a17f51893e46fe16a09aef2ddb4"
       EXPECT_CSV: "e0e425f077155eddf3f9cac810dac039a30a54c03d0fe4c3f74572fa07cdc827"
     steps:
@@ -38,11 +37,13 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11.9"
+      - name: Disable package index access after interpreter setup
+        run: echo "PIP_NO_INDEX=1" >> "$GITHUB_ENV"
       - name: Verify the unchanged release wheel in a new venv with 197 tests and 40 installation checks
         run: python -I -B -S -X utf8 validation/quickstart/original.py
       - name: Rebuild the same 15-file ZIP and match the Windows SHA-256
         run: python -I -B -S -X utf8 validation/quickstart/bundle.py "$RUNNER_TEMP/kit" --expect "$EXPECT_ZIP"
-      - name: Check 27 demo and recovery cases plus the HTML and CSV digests
+      - name: Check 28 demo and recovery cases plus the HTML and CSV digests
         run: |
           python -I -B -S -X utf8 validation/quickstart/accept.py \
             "$RUNNER_TEMP/kit/$ZIP" "$EXPECT_ZIP" demo --files "$EXPECT_CSV" "$EXPECT_HTML"
